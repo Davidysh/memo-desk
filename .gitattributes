@@ -1,0 +1,4 @@
+# 不做换行转换：仓库里的文件与工作区逐字节一致。
+# 这样 clone 之后重跑 `node app/gen-manifest.js` 得到的 SHA256
+# 与本仓库 manifest.json 记录的值完全一致，跨 Windows / macOS / Linux 可复核。
+* -text

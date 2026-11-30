@@ -1,0 +1,163 @@
+{
+  "schema": "memodesk-verify/1",
+  "at": "2026-11-29T16:37:31.870Z",
+  "target": "app/dist/MemoDesk-win32-x64/MemoDesk.exe（真实运行的打包版，经 CDP 连接）",
+  "cdpPort": 9222,
+  "dataDir": "C:\\Users\\YSH\\MemoDesk",
+  "screenshot": "app/verify-shot.png",
+  "total": 30,
+  "pass": 30,
+  "fail": 0,
+  "checks": [
+    {
+      "name": "原生桥已注入",
+      "pass": true,
+      "extra": ""
+    },
+    {
+      "name": "FSA 接口被原生实现接管",
+      "pass": true,
+      "extra": ""
+    },
+    {
+      "name": "启动即自动连接磁盘",
+      "pass": true,
+      "extra": ""
+    },
+    {
+      "name": "磁盘层 FS.on",
+      "pass": true,
+      "extra": ""
+    },
+    {
+      "name": "系统托盘已创建",
+      "pass": true,
+      "extra": ""
+    },
+    {
+      "name": "主窗口可见",
+      "pass": true,
+      "extra": ""
+    },
+    {
+      "name": "全局热键 Alt+N 已注册",
+      "pass": true,
+      "extra": "Alt+N,Alt+Shift+N"
+    },
+    {
+      "name": "全局热键 Alt+Shift+N 已注册",
+      "pass": true,
+      "extra": ""
+    },
+    {
+      "name": "Electron 运行时",
+      "pass": true,
+      "extra": "electron 45.5.0 / node 24.22.3"
+    },
+    {
+      "name": "磁盘存在 inbox.md",
+      "pass": true,
+      "extra": "C:\\Users\\YSH\\MemoDesk\\inbox.md"
+    },
+    {
+      "name": "磁盘存在 tasks/",
+      "pass": true,
+      "extra": "C:\\Users\\YSH\\MemoDesk\\tasks"
+    },
+    {
+      "name": "磁盘存在 archive/",
+      "pass": true,
+      "extra": "C:\\Users\\YSH\\MemoDesk\\archive"
+    },
+    {
+      "name": "tasks/ 已生成真实 md 文件",
+      "pass": true,
+      "extra": "6 个"
+    },
+    {
+      "name": "md 含 frontmatter 块",
+      "pass": true,
+      "extra": ""
+    },
+    {
+      "name": "md 含 id / priority / status",
+      "pass": true,
+      "extra": ""
+    },
+    {
+      "name": "写命令生成新任务",
+      "pass": true,
+      "extra": "{\"before\":6,\"after\":7,\"path\":\"tasks/20261129-原生验收任务.md\",\"afterP\":3,\"backP\":2,\"hasFile\":true,\"hasTitle\":true,\"hasNote\":true,\"p3\":true,\"noteAfter\":true,\"undoBack\":true}"
+    },
+    {
+      "name": "新任务真实写入磁盘",
+      "pass": true,
+      "extra": "tasks/20261129-原生验收任务.md"
+    },
+    {
+      "name": "md 正文随任务一起落盘",
+      "pass": true,
+      "extra": ""
+    },
+    {
+      "name": "优先级确实改为 P3",
+      "pass": true,
+      "extra": "3"
+    },
+    {
+      "name": "改优先级只重写 frontmatter",
+      "pass": true,
+      "extra": ""
+    },
+    {
+      "name": "撤销后内存状态回到 P2",
+      "pass": true,
+      "extra": "2"
+    },
+    {
+      "name": "撤销把磁盘一起回退",
+      "pass": true,
+      "extra": ""
+    },
+    {
+      "name": "Node 侧可独立读到同一文件",
+      "pass": true,
+      "extra": "C:\\Users\\YSH\\MemoDesk\\tasks\\20261129-原生验收任务.md"
+    },
+    {
+      "name": "关闭/隐藏后窗口不可见",
+      "pass": true,
+      "extra": ""
+    },
+    {
+      "name": "隐藏后托盘仍驻留（进程未退出）",
+      "pass": true,
+      "extra": ""
+    },
+    {
+      "name": "可从托盘重新唤起窗口",
+      "pass": true,
+      "extra": ""
+    },
+    {
+      "name": "界面显示原生本地角标",
+      "pass": true,
+      "extra": ""
+    },
+    {
+      "name": "渲染截图已保存",
+      "pass": true,
+      "extra": "C:\\Users\\YSH\\WorkBuddy\\2026-11-24-21-28-05\\desktop-memo\\app\\verify-shot.png"
+    },
+    {
+      "name": "验收任务有独立 md 路径",
+      "pass": true,
+      "extra": "[\"tasks/20261129-原生验收任务.md\"]"
+    },
+    {
+      "name": "验收残留已从磁盘清除",
+      "pass": true,
+      "extra": "移除 1 条，剩余 6"
+    }
+  ]
+}

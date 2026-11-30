@@ -1,0 +1,23 @@
+{
+  "name": "memo-desk",
+  "productName": "MemoDesk",
+  "version": "1.0.0",
+  "description": "桌面备忘录 · 需求工作簿（任务即 md 文档）",
+  "main": "main.js",
+  "author": "Yzhishu",
+  "license": "MIT",
+  "private": true,
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Davidysh/memo-desk.git"
+  },
+  "scripts": {
+    "start": "node start.js",
+    "sync": "node sync.js",
+    "dist": "node sync.js && electron-packager . MemoDesk --platform=win32 --arch=x64 --out=dist --overwrite --icon=assets/icon.ico --electron-zip-dir=.electron-zip --ignore=\"^/dist$|^/\\.electron-zip$|^/verify-shot\\.png$\""
+  },
+  "devDependencies": {
+    "electron": "45.5.0",
+    "@electron/packager": "^18.4.0"
+  }
+}

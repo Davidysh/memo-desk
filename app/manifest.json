@@ -1,0 +1,285 @@
+{
+  "schema": "memodesk-provenance/1",
+  "generatedAt": "2026-11-30T13:04:08.602Z",
+  "generator": "app/gen-manifest.js",
+  "projectRoot": "C:/Users/YSH/WorkBuddy/2026-11-24-21-28-05/desktop-memo",
+  "environment": {
+    "os": "win32 x64 10.0.26200",
+    "node": "v22.23.4",
+    "npm": "10.9.9",
+    "python": "Python 3.13.14",
+    "electronFromPackageJson": "45.5.0",
+    "electronBinaryVersion": "45.5.0",
+    "packager": "18.4.4",
+    "get": "3.1.0",
+    "extractZip": "2.0.1",
+    "nodeModulesTopLevelDirs": 142,
+    "lockfilePackageEntries": 173,
+    "lockfileRootEntries": {
+      "@electron/packager": "^18.4.0",
+      "electron": "45.5.0"
+    },
+    "systemLevelInstalls": "无：未使用全局 npm -g、未 pip install、未改系统 PATH/注册表"
+  },
+  "downloads": [
+    {
+      "name": "electron-v45.5.0-win32-x64.zip",
+      "url": "https://cdn.npmmirror.com/binaries/electron/45.5.0/electron-v45.5.0-win32-x64.zip",
+      "mirrorConfiguredIn": "app/.npmrc -> electron_mirror=https://npmmirror.com/mirrors/electron/",
+      "reason": "Node fetch 无法走系统代理，GitHub releases 不可达；改用镜像 curl 下载后离线校验",
+      "localPath": "app/.electron-zip/electron-v45.5.0-win32-x64.zip",
+      "bytes": 158528093,
+      "sha256": "20155c8b8aa5b1f575f3757bdf21490e0bac2f19a65a26ce9ba99bcf9f2c69bd",
+      "checksumSource": "app/node_modules/electron/checksums.json（npm 包内官方校验表）",
+      "expectedSha256": "20155c8b8aa5b1f575f3757bdf21490e0bac2f19a65a26ce9ba99bcf9f2c69bd",
+      "verifiedBy": "app/setup-electron.js",
+      "unpackedTo": "app/node_modules/electron/dist"
+    }
+  ],
+  "artifacts": [
+    {
+      "path": ".gitignore",
+      "bytes": 352,
+      "sha256": "b68735921d0b52d7e4a216a548ea45e532edaf4b299d1f45b8d191dfc894311a"
+    },
+    {
+      "path": ".gitattributes",
+      "bytes": 249,
+      "sha256": "e42edc287641dc64467939b4a311357e8f50cb92db33eff3f9c946f97f225da8"
+    },
+    {
+      "path": "index.html",
+      "bytes": 102859,
+      "sha256": "cb9d9f6a8ddb627d5e9b4942d01ac7676c16ea593af74a7da4965737211c0bc3"
+    },
+    {
+      "path": "PLAN.md",
+      "bytes": 37659,
+      "sha256": "884c0dbff9dc932c0f441bf68aca742d42af5be0f66edd5c26dad61e4933e305"
+    },
+    {
+      "path": "PROVENANCE.md",
+      "bytes": 12519,
+      "sha256": "3fc7be444dbae19397286afeae566d31d5f29a73802af70cb422ecafacaff7de"
+    },
+    {
+      "path": "USAGE.md",
+      "bytes": 7494,
+      "sha256": "88b50c32dd38e22a31e38a919d0bba3526793448f2f52f54afd72b490fb4c07a"
+    },
+    {
+      "path": "tests/README.md",
+      "bytes": 2525,
+      "sha256": "085bba8fc7bd8b8ff628a3f7eabc90235f06cb3c8668bfd60a7fa87d1c0cb961"
+    },
+    {
+      "path": "app/package.json",
+      "bytes": 732,
+      "sha256": "1a61432c957c7719b7e93c1b1dc3e74210b4fa1a0fbe693634f58c5bd998c395"
+    },
+    {
+      "path": "app/package-lock.json",
+      "bytes": 77057,
+      "sha256": "553e2c353fdcf620651f5f498155d92c3d5e7d227884f820c5aa15ed0979b50f"
+    },
+    {
+      "path": "app/.npmrc",
+      "bytes": 116,
+      "sha256": "08678feba55f1ba8898a488b505b3c1e8b13052e624d88ea8afce1c876534f2f"
+    },
+    {
+      "path": "app/main.js",
+      "bytes": 14386,
+      "sha256": "b6ab0fdc29fbfe3c6dcd35c4efb399201181e7be991fb49778c7b82b231f87d4"
+    },
+    {
+      "path": "app/preload.js",
+      "bytes": 644,
+      "sha256": "042cfd9a6ab8a275623d9e6d7e010ff844d155672f7f1f274dd48cb93258ddb5"
+    },
+    {
+      "path": "app/native-bridge.js",
+      "bytes": 7075,
+      "sha256": "19a1869f6c45293053c52a7b9635d1f1131f66320c6a4b7bcf5eacd2688e1a62"
+    },
+    {
+      "path": "app/sync.js",
+      "bytes": 1710,
+      "sha256": "0dd2851828fb87e4de707d3d7aaf53d3246167e834ac516aef7616776be21b1c"
+    },
+    {
+      "path": "app/setup-electron.js",
+      "bytes": 2512,
+      "sha256": "f3dace06f024893f618006ed5ff5ca28c942608d124f947e8bf1ba83b94dbfb3"
+    },
+    {
+      "path": "app/start.js",
+      "bytes": 888,
+      "sha256": "5148eaa7fea92b427e9d35113ddd21e7d9c313564651520b5631fb788140aec7"
+    },
+    {
+      "path": "app/stop.js",
+      "bytes": 1538,
+      "sha256": "8547db98b4767e3d7086de58f3696450f8c75f900c1fb145e99059391b4a0615"
+    },
+    {
+      "path": "app/make_icon.py",
+      "bytes": 3005,
+      "sha256": "6fd7c24616dd3ed757c34146eb637b160308d68e4211964090480f77f8caa935"
+    },
+    {
+      "path": "app/index.html",
+      "bytes": 103050,
+      "sha256": "d8b1c41d6b3545e9bf111e2e594b16c663b61856ad4baadb67b2be6f85b7cf31"
+    },
+    {
+      "path": "app/verify.js",
+      "bytes": 11104,
+      "sha256": "f1be548cf46a339723a4f107317d54be862a951e5f69b4dda12e28810677688b"
+    },
+    {
+      "path": "app/assets/icon.png",
+      "bytes": 167,
+      "sha256": "3231237cc5f6a7fb3a3aa1b92565aa2199d9a9d384a662ab0604ac20885ed995"
+    },
+    {
+      "path": "app/assets/icon.ico",
+      "bytes": 1227,
+      "sha256": "c64ee9bc0660890f3408216874cb3b44fb941373d5c640606f9276d8426b6874"
+    },
+    {
+      "path": "app/verify-shot.png",
+      "bytes": 78707,
+      "sha256": "5d2dcba7e478c7fd5f806943af0254cd333007767fb1df315f83f7cf0dba3705"
+    },
+    {
+      "path": "app/verify-result.json",
+      "bytes": 3802,
+      "sha256": "dcc687fa363cd57f56c5c5b27c3409411adf2bd36e1bde31f965ad525dbbc5e6"
+    },
+    {
+      "path": "app/gen-manifest.js",
+      "bytes": 8580,
+      "sha256": "62697e8ccbf1080298b518ac4e715a20b28f28c61ab442e7e86459aee935d8fe"
+    },
+    {
+      "path": "tests/collect.js",
+      "bytes": 2423,
+      "sha256": "85906c20b832613bc0fe469af7f0409823c3ec6f90b500f9399a5ef148e70e36"
+    },
+    {
+      "path": "tests/run-all.js",
+      "bytes": 3602,
+      "sha256": "a1f88a448243b7e557875f2f8a157780981e6bfda2e8662a9db5f090407c319d"
+    },
+    {
+      "path": "tests/collect-report.json",
+      "bytes": 1496,
+      "sha256": "6eb968a50a19615e6fcc1371f6a5e2cb512842560b57f3b808024ef84deac46d"
+    },
+    {
+      "path": "tests/gen-test.js",
+      "bytes": 10616,
+      "sha256": "c997db7aca6cb5df208e37a60a1db466c9f41dc569e0d6da87dddb79536880ed"
+    },
+    {
+      "path": "tests/gen-p1.js",
+      "bytes": 14522,
+      "sha256": "3620a6716133e2d87c5abaca265d379de6192df3576bb45f94c572aab7e89d02"
+    },
+    {
+      "path": "tests/gen-pal.js",
+      "bytes": 17645,
+      "sha256": "5be9c72227ffd0ca5955faf7680e512a5eb26df7ee00b181065ad7f7c7c0a8c3"
+    },
+    {
+      "path": "tests/gen-vis.js",
+      "bytes": 1880,
+      "sha256": "f733dea4f7193421b20d4d4fc7bf8b221170a6f8d68fea7f05d93f302f50a9d1"
+    },
+    {
+      "path": "tests/gen-vis-p1.js",
+      "bytes": 1180,
+      "sha256": "4bceca67f3440ea43f461270a39863d1e49a498d631ea10501a194a9ee4e7509"
+    },
+    {
+      "path": "tests/gen-vis-pal.js",
+      "bytes": 1599,
+      "sha256": "57f4e528a9c35188b2b97318417ecac8d3722f901e3ad1b1aa6058abf84ddbd0"
+    },
+    {
+      "path": "tests/gen-probe.js",
+      "bytes": 828,
+      "sha256": "16b1b1330a20bd54a495585287e673edd0cc90fcc3c29eb6d3e33b057812cb23"
+    },
+    {
+      "path": "tests/out/last-run.json",
+      "bytes": 957,
+      "sha256": "fbd1fba38ba59d940bf7482d03d650c4ac97f9cbaa09ea0f2b9375e2bc95bd7f"
+    },
+    {
+      "path": "app/dist/MemoDesk-win32-x64/MemoDesk.exe",
+      "bytes": 250417152,
+      "sha256": "ccedc81b11219c5fc0a409270fc245064e8b96de1b8cb853424343dc6a2a7ad4"
+    },
+    {
+      "path": "app/dist/MemoDesk-win32-x64/resources/app/index.html",
+      "bytes": 103050,
+      "sha256": "d8b1c41d6b3545e9bf111e2e594b16c663b61856ad4baadb67b2be6f85b7cf31"
+    },
+    {
+      "path": "app/dist/MemoDesk-win32-x64/resources/app/main.js",
+      "bytes": 14386,
+      "sha256": "b6ab0fdc29fbfe3c6dcd35c4efb399201181e7be991fb49778c7b82b231f87d4"
+    },
+    {
+      "path": "app/dist/MemoDesk-win32-x64/resources/app/preload.js",
+      "bytes": 644,
+      "sha256": "042cfd9a6ab8a275623d9e6d7e010ff844d155672f7f1f274dd48cb93258ddb5"
+    },
+    {
+      "path": "app/dist/MemoDesk-win32-x64/resources/app/native-bridge.js",
+      "bytes": 7075,
+      "sha256": "19a1869f6c45293053c52a7b9635d1f1131f66320c6a4b7bcf5eacd2688e1a62"
+    },
+    {
+      "path": "app/.electron-zip/electron-v45.5.0-win32-x64.zip",
+      "bytes": 158528093,
+      "sha256": "20155c8b8aa5b1f575f3757bdf21490e0bac2f19a65a26ce9ba99bcf9f2c69bd"
+    }
+  ],
+  "runtimePathsOutsideProject": [
+    {
+      "path": "C:\\Users\\YSH\\MemoDesk",
+      "what": "inbox.md / tasks / archive（真实 md 数据目录）",
+      "configurableVia": "app 托盘「切换数据目录…」或 %APPDATA%\\MemoDesk\\config.json 的 dataDir"
+    },
+    {
+      "path": "%APPDATA%\\MemoDesk\\config.json",
+      "what": "窗口位置、置顶、自启、热键、数据目录",
+      "configurableVia": "Electron app.getPath(\"userData\")"
+    },
+    {
+      "path": "%LOCALAPPDATA%\\Temp\\wb-edge-*",
+      "what": "无头 Edge 渲染截图用的临时 profile（可删）",
+      "configurableVia": "tests/run-all.js 中 --user-data-dir 已改到 tests/out/edge-*"
+    }
+  ],
+  "reproduction": [
+    "cd desktop-memo/app && npm ci                      # 依赖全部落在 app/node_modules",
+    "cd desktop-memo/app && node setup-electron.js      # 离线校验并解压 Electron 运行时",
+    "cd desktop-memo/app && node sync.js                # 由 ../index.html 生成 app/index.html",
+    "cd desktop-memo/app && npm start                   # 开发模式启动（start.js 清理 ELECTRON_RUN_AS_NODE）",
+    "cd desktop-memo/app && npm run dist                # 离线打包到 app/dist/MemoDesk-win32-x64",
+    "cd desktop-memo && node tests/run-all.js           # 一键复现 226 项功能自检",
+    "cd desktop-memo/app && node verify.js              # 需先用 --remote-debugging-port=9222 启动 exe",
+    "cd desktop-memo && node app/gen-manifest.js        # 重算本清单"
+  ],
+  "verification": {
+    "unitAndFunctional": "tests/out/last-run.json",
+    "unitSummary": "226/226 @ 2026-11-29T16:28:18.061Z",
+    "packagedExe": "app/verify-result.json",
+    "packagedExeSummary": "30/30 @ 2026-11-29T16:37:31.870Z",
+    "screenshot": "app/verify-shot.png"
+  }
+}

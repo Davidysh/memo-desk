@@ -1,0 +1,15 @@
+# ---- 依赖与二进制产物：体积大 / 平台单文件限制，按 PROVENANCE.md 离线复现 ----
+app/node_modules/
+app/dist/
+app/.electron-zip/
+
+# ---- 运行期数据与验收快照：可能含个人笔记，绝不入库 ----
+app/.verify-backup/
+data/
+tests/out/edge-*/
+tests/out/wb-*.html
+
+# ---- 临时文件 ----
+*.log
+.DS_Store
+Thumbs.db

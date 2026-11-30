@@ -1,0 +1,50 @@
+{
+  "at": "2026-11-29T16:27:47.607Z",
+  "tempDir": "C:/Users/YSH/AppData/Local/Temp",
+  "outDir": "C:/Users/YSH/WorkBuddy/2026-11-24-21-28-05/desktop-memo/tests/out",
+  "base": "C:/Users/YSH/WorkBuddy/2026-11-24-21-28-05/desktop-memo/index.html",
+  "files": [
+    {
+      "file": "gen-test.js",
+      "desc": "P0 功能自检 46 项",
+      "from": "C:\\Users\\YSH\\AppData\\Local\\Temp\\wb-gen-test.js",
+      "bytes": 10616
+    },
+    {
+      "file": "gen-p1.js",
+      "desc": "P1 重复任务自检 89 项",
+      "from": "C:\\Users\\YSH\\AppData\\Local\\Temp\\wb-gen-p1.js",
+      "bytes": 14522
+    },
+    {
+      "file": "gen-pal.js",
+      "desc": "命令面板自检 91 项",
+      "from": "C:\\Users\\YSH\\AppData\\Local\\Temp\\wb-gen-pal.js",
+      "bytes": 17645
+    },
+    {
+      "file": "gen-vis.js",
+      "desc": "P0 渲染状态页生成",
+      "from": "C:\\Users\\YSH\\AppData\\Local\\Temp\\wb-gen-vis.js",
+      "bytes": 1880
+    },
+    {
+      "file": "gen-vis-p1.js",
+      "desc": "P1 渲染状态页生成",
+      "from": "C:\\Users\\YSH\\AppData\\Local\\Temp\\wb-gen-vis-p1.js",
+      "bytes": 1180
+    },
+    {
+      "file": "gen-vis-pal.js",
+      "desc": "命令面板渲染状态页生成",
+      "from": "C:\\Users\\YSH\\AppData\\Local\\Temp\\wb-gen-vis-pal.js",
+      "bytes": 1599
+    },
+    {
+      "file": "gen-probe.js",
+      "desc": "file:// 能力探针",
+      "from": "C:\\Users\\YSH\\AppData\\Local\\Temp\\wb-gen-probe.js",
+      "bytes": 828
+    }
+  ]
+}
