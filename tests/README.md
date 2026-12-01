@@ -33,4 +33,4 @@ node tests/run-all.js
 
 ## 桌面软件本体的验收
 
-`tests/` 验的是界面逻辑。真正跑起来的 exe 由 `app/verify.js` 验收（需先带 `--remote-debugging-port=9222` 启动 `app/dist/MemoDesk-win32-x64/MemoDesk.exe`），当前结果 **30/30**；逐项明细自动写入 `app/verify-result.json`，截图在 `app/verify-shot.png`。两者都由 `app/manifest.json` 登记哈希。详见 `PROVENANCE.md` 第 4 节。
+`tests/` 验的是界面逻辑。真正跑起来的 exe 由 `app/verify.js` 验收（需先带 `--remote-debugging-port=9222` 启动 `app/dist/MemoDesk-win32-x64/MemoDesk.exe`），当前结果 **37/37**；逐项明细自动写入 `app/verify-result.json`，截图在 `app/verify-shot.png`。两者都由 `app/manifest.json` 登记哈希。详见 `PROVENANCE.md` 第 4 节。

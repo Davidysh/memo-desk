@@ -1,6 +1,6 @@
 {
   "schema": "memodesk-provenance/1",
-  "generatedAt": "2026-11-30T13:04:08.602Z",
+  "generatedAt": "2026-12-01T15:04:04.320Z",
   "generator": "app/gen-manifest.js",
   "projectRoot": "C:/Users/YSH/WorkBuddy/2026-11-24-21-28-05/desktop-memo",
   "environment": {
@@ -49,28 +49,28 @@
     },
     {
       "path": "index.html",
-      "bytes": 102859,
-      "sha256": "cb9d9f6a8ddb627d5e9b4942d01ac7676c16ea593af74a7da4965737211c0bc3"
+      "bytes": 101429,
+      "sha256": "ddcd2e0920c201cad906bd450c9f5f45ee506aa7856a238d7cd1030b1ca7f033"
     },
     {
       "path": "PLAN.md",
-      "bytes": 37659,
-      "sha256": "884c0dbff9dc932c0f441bf68aca742d42af5be0f66edd5c26dad61e4933e305"
+      "bytes": 38796,
+      "sha256": "4b49401dd9e5a66ea258532da81ec56dc6154386b96b04398e6b162b122f1f59"
     },
     {
       "path": "PROVENANCE.md",
-      "bytes": 12519,
-      "sha256": "3fc7be444dbae19397286afeae566d31d5f29a73802af70cb422ecafacaff7de"
+      "bytes": 13000,
+      "sha256": "34372e60e1b77b50dd91393d036eb5cf86247b93a3dabdedd3267929184a18ce"
     },
     {
       "path": "USAGE.md",
-      "bytes": 7494,
-      "sha256": "88b50c32dd38e22a31e38a919d0bba3526793448f2f52f54afd72b490fb4c07a"
+      "bytes": 8295,
+      "sha256": "8e0c059799cec095e4cb8abb3e4349f631b70129f11136f65254be42886af1a2"
     },
     {
       "path": "tests/README.md",
       "bytes": 2525,
-      "sha256": "085bba8fc7bd8b8ff628a3f7eabc90235f06cb3c8668bfd60a7fa87d1c0cb961"
+      "sha256": "9488f9ba0a3b69d943bf905e8d04102540d236d4af76d47f04453b9309d29b3b"
     },
     {
       "path": "app/package.json",
@@ -129,13 +129,13 @@
     },
     {
       "path": "app/index.html",
-      "bytes": 103050,
-      "sha256": "d8b1c41d6b3545e9bf111e2e594b16c663b61856ad4baadb67b2be6f85b7cf31"
+      "bytes": 101620,
+      "sha256": "574ac2bb166e64f84af3926f0048dbf5b83edfb363bc19c7cd8169e9ab8cf343"
     },
     {
       "path": "app/verify.js",
-      "bytes": 11104,
-      "sha256": "f1be548cf46a339723a4f107317d54be862a951e5f69b4dda12e28810677688b"
+      "bytes": 14493,
+      "sha256": "157fad7c6d76f0ef5fe9f158f253b9a7944093e6e9d8a21d84e8415ecd2f3240"
     },
     {
       "path": "app/assets/icon.png",
@@ -149,13 +149,13 @@
     },
     {
       "path": "app/verify-shot.png",
-      "bytes": 78707,
-      "sha256": "5d2dcba7e478c7fd5f806943af0254cd333007767fb1df315f83f7cf0dba3705"
+      "bytes": 53450,
+      "sha256": "4917d086d8dac325e36fd02a10655627bb151a1127973daffb781c092304795c"
     },
     {
       "path": "app/verify-result.json",
-      "bytes": 3802,
-      "sha256": "dcc687fa363cd57f56c5c5b27c3409411adf2bd36e1bde31f965ad525dbbc5e6"
+      "bytes": 4943,
+      "sha256": "2f6f8b4cfedde5437b057e5e9fda02e425bfcbbd3c931642669eeaa081120291"
     },
     {
       "path": "app/gen-manifest.js",
@@ -215,17 +215,17 @@
     {
       "path": "tests/out/last-run.json",
       "bytes": 957,
-      "sha256": "fbd1fba38ba59d940bf7482d03d650c4ac97f9cbaa09ea0f2b9375e2bc95bd7f"
+      "sha256": "58bac1387443bb0382a0de7999b8d683939f445049df4cb5e1ae5588a81c5af3"
     },
     {
       "path": "app/dist/MemoDesk-win32-x64/MemoDesk.exe",
       "bytes": 250417152,
-      "sha256": "ccedc81b11219c5fc0a409270fc245064e8b96de1b8cb853424343dc6a2a7ad4"
+      "sha256": "9fd94bfeed24fa93da00142fe1b6fad777baf3fa5ae56ec3196e4ee0ccef5a77"
     },
     {
       "path": "app/dist/MemoDesk-win32-x64/resources/app/index.html",
-      "bytes": 103050,
-      "sha256": "d8b1c41d6b3545e9bf111e2e594b16c663b61856ad4baadb67b2be6f85b7cf31"
+      "bytes": 101620,
+      "sha256": "574ac2bb166e64f84af3926f0048dbf5b83edfb363bc19c7cd8169e9ab8cf343"
     },
     {
       "path": "app/dist/MemoDesk-win32-x64/resources/app/main.js",
@@ -277,9 +277,9 @@
   ],
   "verification": {
     "unitAndFunctional": "tests/out/last-run.json",
-    "unitSummary": "226/226 @ 2026-11-29T16:28:18.061Z",
+    "unitSummary": "226/226 @ 2026-12-01T14:58:52.455Z",
     "packagedExe": "app/verify-result.json",
-    "packagedExeSummary": "30/30 @ 2026-11-29T16:37:31.870Z",
+    "packagedExeSummary": "37/37 @ 2026-12-01T15:02:14.205Z",
     "screenshot": "app/verify-shot.png"
   }
 }

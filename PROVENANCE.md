@@ -40,7 +40,7 @@
 | `.gitignore` | 排除 `node_modules` / `dist` / `.electron-zip` / 验收快照 / 运行期数据 | 手写 | 由 `gen-manifest.js` 登记哈希 |
 | `.gitattributes` | `* -text`：禁止换行转换，保证 clone 后文件逐字节一致、SHA256 可跨机器复核 | 手写 | 由 `gen-manifest.js` 登记哈希 |
 | `app/verify-result.json` | 打包版 exe 逐项验收结果（每项名称 / 通过与否 / 附证据、时间、数据目录） | `node app/verify.js` 自动写出 | 机器可读留档，由 `gen-manifest.js` 登记哈希 |
-| `app/.verify-backup/` | 验收期间产生的历史数据与首次运行数据快照 | 从 `%LOCALAPPDATA%\Temp` 收回 | 7.8 MB，只作证据，不参与运行 |
+| `app/.verify-backup/` | 验收期间产生的历史数据、首次运行快照，以及 v0.7 收拢的演示数据副本 | 从 `%LOCALAPPDATA%\Temp` 收回 + 项目内归档 | 约 7.8 MB，只作证据，不参与运行 |
 
 ### 为什么要走镜像
 
@@ -76,22 +76,23 @@ cd .. && node app/gen-manifest.js      # 重算 manifest.json（比对任意产�
 | 项目 | 命令 / 留档 | 结果 |
 |---|---|---|
 | 功能自检（P0 46 + P1 重复任务 89 + 命令面板 91） | `node tests/run-all.js` → `tests/out/last-run.json` | **226 / 226 通过，0 失败** |
-| 打包版 exe 真实运行 | `node app/verify.js`（连 CDP 9222）→ `app/verify-result.json` | **30 / 30 通过**，逐项明细可复核 |
-| 真实窗口渲染 | `app/verify-shot.png` | 三栏、朱色「本地」角标、frontmatter 与正文完整 |
+| 打包版 exe 真实运行 | `node app/verify.js`（连 CDP 9222）→ `app/verify-result.json` | **37 / 37 通过**，逐项明细可复核 |
+| 真实窗口渲染 | `app/verify-shot.png` | 干净空库界面、朱色「本地」角标、「空白工作簿」引导 |
 | 渲染证据 | `tests/out/screenshots/*.png`（18 张） | 浅色 / 深色 / 840px / 560px / 冲突弹窗 / 收集箱 / 命令面板 / 重复规则面板 |
 | 静态检查 | JS 语法 + DOM id/引用 | 67 个 id / 63 个引用，零缺失 |
 
-`verify.js` 验的是**跑起来的软件本身**，不是代码看起来对：原生桥接管 FSA、启动即连磁盘、托盘与两个全局热键已注册、`tasks/` 真的生成 `.md`、写命令只改 frontmatter 而正文逐字不动、`Ctrl+Z` 连磁盘一起回退、隐藏后进程仍驻留、验收任务自己走写通道清掉。
+`verify.js` 验的是**跑起来的软件本身**，不是代码看起来对：原生桥接管 FSA、启动即连磁盘、**空库启动不预置任何演示数据**、托盘与两个全局热键已注册、验收自建基线夹具并让 `tasks/` 真的生成 `.md`、写命令只改 frontmatter 而正文逐字不动、`Ctrl+Z` 连磁盘一起回退、隐藏后进程仍驻留、验收任务自己走写通道清掉并恢复空库。
 
 ## 5. 运行期写到项目外的路径（逐条登记）
 
 | 路径 | 是什么 | 怎么收进项目内 |
 |---|---|---|
-| `C:\Users\YSH\MemoDesk` | `inbox.md` / `tasks/` / `archive/`，也就是给 agent 读的真实 md 库 | 托盘「切换数据目录…」，或改 `%APPDATA%\MemoDesk\config.json` 的 `dataDir` 为 `<项目>\desktop-memo\data\`；首次运行快照在 `app/.verify-backup/first-run-data` |
+| `desktop-memo/data/` | **当前默认数据目录**，给 agent 读的真实 md 库（空库） | 已在项目内，由 `.gitignore` 排除、不进仓库；托盘「切换数据目录…」可改 |
+| `C:\Users\YSH\MemoDesk` | 早期默认目录，现仅留存 6 条演示数据，**未删除、可切回** | 同批演示数据副本另存 `app/.verify-backup/demo-cache-20261201/`；首次运行快照在 `app/.verify-backup/first-run-data` |
 | `%APPDATA%\MemoDesk\config.json` | 窗口位置、置顶、开机自启、热键、数据目录 | Electron 标准 userData 位置，由 `app/main.js` 管理；开机自启默认 **关闭** |
 | `%LOCALAPPDATA%\Temp\wb-edge-*` | 早期无头 Edge 截图用的临时 profile（可删） | 已改造：`tests/run-all.js` 把 profile 指到 `tests/out/edge-*`，不再写系统临时目录 |
 
-早期散在 `%LOCALAPPDATA%\Temp` 的 7 个自检生成器原件已删除，副本在 `tests/`；临时备份已移入 `app/.verify-backup/round1`。**没有任何依赖或环境留在项目外。**
+早期散在 `%LOCALAPPDATA%\Temp` 的 7 个自检生成器原件已删除，副本在 `tests/`；临时备份已移入 `app/.verify-backup/round1`。v0.7 起默认数据目录已收进项目内；缓存复活的 6 条演示 md 收进 `app/.verify-backup/demo-cache-20261201/`，旧用户目录文件一个未删。**没有任何依赖或环境留在项目外。**
 
 ## 6. manifest.json 怎么用
 
@@ -131,7 +132,7 @@ desktop-memo/
     ├── manifest.json           # 机器可核对的产物清单
     ├── gen-manifest.js         # 重算清单
     ├── verify.js               # 打包版 exe 真实运行验收
-    ├── verify-result.json      # 验收逐项结果留档（30 项）
+    ├── verify-result.json      # 验收逐项结果留档（37 项）
     ├── verify-shot.png         # 真实窗口截图
     └── dist/MemoDesk-win32-x64/MemoDesk.exe   ← 双击运行
 ```

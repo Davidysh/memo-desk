@@ -283,7 +283,7 @@ sequenceDiagram
 | --- | --- | --- |
 | **P0** ✅ 已交付 | 目录授权与真实 `.md` 读写、frontmatter 只写不碰正文、mtime 冲突检测、命令通道与撤销/重做、Inbox 收集箱、手动排序与拖拽 | 用 VS Code 改正文后页面不覆盖；连续 20 次操作可逐步撤销；一行文本 3 秒内进收集箱；拖动不改优先级 |
 | **P1** ✅ 大部分交付 | **重复任务（含 due 驱动视图、逾期反馈）、`Ctrl+K` 命令面板已交付**；批量操作、结构化搜索、多选待做 | 每周任务完成后自动生成下期 ✅；正文与文件路径不变 ✅；可撤销 ✅；`Ctrl+K` 可执行全部写命令 ✅；搜索 `p:0 s:week` 结果正确 ⬜ |
-| **桌面化** ✅ 已交付（第 12 节） | Electron 便携版 exe、原生磁盘读写、全局热键 `Alt+N` / `Alt+Shift+N`、系统托盘、置顶、开机自启、到期通知、单实例 | 双击 exe 即连磁盘；30/30 真机验收通过；226 项界面自检复现通过 |
+| **桌面化** ✅ 已交付（第 12 节） | Electron 便携版 exe、原生磁盘读写、全局热键 `Alt+N` / `Alt+Shift+N`、系统托盘、置顶、开机自启、到期通知、单实例 | 双击 exe 即连磁盘；37/37 真机验收通过；226 项界面自检复现通过 |
 | **P2** | 清单联动、完成率复盘、多端同步（全局热键已提前交付） | 正文勾选清单可推进状态；周复盘可读；`Alt+N` 全局唤起 ✅ |
 
 ## 7. 验收清单
@@ -315,7 +315,7 @@ sequenceDiagram
 - **`file://` 下 localStorage 受限**：目录授权后不再依赖它；桌面版启动即连磁盘，无此问题
 - **全局热键浏览器做不到**：已由 Electron 主进程 `globalShortcut` 兑现（`Alt+N` / `Alt+Shift+N`），**不再需要 Tauri**
 - **未决问题**：是否引入「进行中」状态；P0 上限取 3 还是可配置；Inbox 是否按关键词自动归类；正文是否允许多个子清单；重复任务是否需要「每期归档快照」（当前采用推进式，不复制正文）；命令面板是否做「最近使用」排序
-- **桌面版边界**：`Ctrl+K` 在 Chromium 网页里可被接管；开机自启默认关闭；数据目录默认在 `C:\Users\YSH\MemoDesk`，可从托盘或 `config.json` 改到项目内
+- **桌面版边界**：`Ctrl+K` 在 Chromium 网页里可被接管；开机自启默认关闭；数据目录默认在项目内 `desktop-memo/data/`，空库启动；旧演示数据留在 `C:\Users\YSH\MemoDesk` 未删；桌面版以磁盘 md 为唯一真相，本机缓存不存任务
 
 > 本版为实施记录：P0、P1 重复任务与命令面板已落入 `index.html`，桌面化见第 12 节，验收结果见第 9–12 节及 `PROVENANCE.md`。
 
@@ -490,7 +490,7 @@ lastCompleted: 2026-11-20
 
 | 能力 | 实现 |
 | --- | --- |
-| 真实 md 库 | 启动即连 `C:\Users\YSH\MemoDesk`，自动建 `inbox.md` / `tasks/` / `archive/`；托盘可切换数据目录 |
+| 真实 md 库 | 启动即连项目内 `desktop-memo/data/`，自动建 `inbox.md` / `tasks/` / `archive/`；托盘可切换数据目录 |
 | 全局热键 | `Alt+N` 显示/隐藏，`Alt+Shift+N` 直接唤起快速记录；注册状态可由 `appState` / `hotkeys` 查 |
 | 系统托盘 | 双击显示；菜单含快速记录、打开/切换数据目录、置顶、开机自启、退出 |
 | 常驻 | 关窗口 = 隐藏而非退出；单实例锁，第二次启动唤起已有窗口 |
@@ -509,7 +509,7 @@ lastCompleted: 2026-11-20
 - `app/manifest.json` 登记 42 个产物的 SHA256、运行时版本、下载地址与官方期望校验值、复现命令；`verification` 段自动读取两份验收 JSON 的通过数与时间，不留手写过期数字；`python app/make_icon.py` 只用标准库生成图标，无第三方素材
 - `.gitignore` 排除大二进制与运行期数据（仓库约 3.4 MB）；`.gitattributes` 用 `* -text` 保证 clone 后哈希可跨机器复核，细节见 `PROVENANCE.md` 第 8 节
 - `USAGE.md` 为面向使用者的简版说明（启动/托盘、录入语法、md 正文与 agent 协作、重复任务、快捷键、目录结构）
-- `app/verify.js` 每次跑完自动写出 `app/verify-result.json`（30 项逐条结果 + 时间 + 数据目录），桌面验收不再只有屏幕输出
+- `app/verify.js` 每次跑完自动写出 `app/verify-result.json`（37 项逐条结果 + 时间 + 数据目录），桌面验收不再只有屏幕输出
 
 完整清单见 **`PROVENANCE.md`**。
 
@@ -521,10 +521,10 @@ lastCompleted: 2026-11-20
 
 ### 验证
 
-- **打包版 exe 真机验收 30/30**（`node app/verify.js`，逐项留档 `app/verify-result.json`）：原生桥接管 FSA、启动即连磁盘、托盘与两个热键已注册、`tasks/` 生成 6 个真实 md、写命令落盘且只改 frontmatter、正文逐字不动、撤销连磁盘回退、Node 侧独立读到同一文件、隐藏后进程驻留、重新唤起、验收残留自动清除
+- **打包版 exe 真机验收 37/37**（`node app/verify.js`，逐项留档 `app/verify-result.json`）：原生桥接管 FSA、启动即连磁盘、托盘与两个热键已注册、**空库启动 0 条任务 / 无预置 md / 显示上手引导**、验收自建基线夹具并生成真实 md、写命令落盘且只改 frontmatter、正文逐字不动、撤销连磁盘回退、Node 侧独立读到同一文件、隐藏后进程驻留、重新唤起、验收残留清除并恢复空库
 - **界面自检一键复现 226/226**（`node tests/run-all.js`），结果留档 `tests/out/last-run.json`
 - 静态：JS 语法通过，67 个 DOM id / 63 个引用零缺失
-- 真实窗口截图 `app/verify-shot.png`：三栏、朱色「本地」角标、frontmatter 与 Markdown 正文完整
+- 真实窗口截图 `app/verify-shot.png`：三栏、朱色「本地」角标、**干净空库界面与「空白工作簿」引导**
 
 ### 交付路径
 
@@ -533,7 +533,16 @@ desktop-memo/app/dist/MemoDesk-win32-x64/MemoDesk.exe   ← 双击运行（便�
 desktop-memo/USAGE.md                                   ← 使用说明（简版）
 desktop-memo/PROVENANCE.md                              ← 环境与产物溯源
 desktop-memo/app/manifest.json                          ← 机器可核对的 SHA256 清单（42 项，零缺失）
-desktop-memo/app/verify-result.json                     ← 桌面真机验收 30 项逐条留档
+desktop-memo/app/verify-result.json                     ← 桌面真机验收 37 项逐条留档
 ```
 
 **仍未做**：批量多选、结构化搜索（`p:0 s:week`）、清单联动、复盘、多端同步；重复任务的「每期归档快照」与命令面板「最近使用」排序仍待拍板。
+
+### v0.7 · 正式软件化：去掉演示数据（2026-12-01）
+
+- `index.html` 删除写死 6 条示例任务的 `seed()` 与三处自动回填；`loadLocal()` 空库返回 `[]`
+- 桌面版（`IS_NATIVE`）以磁盘 md 为唯一真相：本机缓存只恢复 P0 上限 / 排序设置，不再缓存任务，避免删掉的 md 重启后从缓存复活
+- 空库引导：任务列表区分「空库 / 查找无结果 / 当前视图无条目」；右页说明「只有你自己写下的内容才会出现在这里」
+- `app/verify.js` 改为空库验收：自建基线夹具、新增空库断言、结束恢复空库；最终截图改为清理夹具后的干净界面
+- 默认数据目录切到项目内 `desktop-memo/data/`；早期 6 条演示 md 收进 `app/.verify-backup/demo-cache-20261201/`，旧目录 `C:\Users\YSH\MemoDesk` 一个文件未删
+- 重新打包 `MemoDesk.exe` 并重算 `manifest.json`；验收 226/226 + 37/37

@@ -308,8 +308,8 @@ h1{font-family:var(--serif);font-size:22px;font-weight:400;margin:0;letter-spaci
 
     <section class="doc-page" aria-label="条目详情">
       <div class="doc-empty" id="docEmpty">
-        <span class="lead">右边这一页，写的是左边那条。</span>
-        挑一条待办，这里就是它的详细说明：需求背景、工作重点、验收标准，或者留给 agent 读的上下文。连接目录后，它对应磁盘上的一个真实 .md 文件。
+        <span class="lead">这一页，写的是左边那条。</span>
+        挑一条待办，这里就是它的详细说明：需求背景、工作重点、验收标准，或者直接交给 agent 读的上下文。每条任务对应磁盘上一个真实的 .md 文件；工作簿初始是空的，只有你自己写下的内容才会出现在这里。
       </div>
       <div id="docContent" hidden>
         <div class="doc-head">
@@ -412,6 +412,7 @@ h1{font-family:var(--serif);font-size:22px;font-weight:400;margin:0;letter-spaci
 (function(){
 'use strict';
 var KEY='workbook.v2';
+var IS_NATIVE=!!window.__WBNATIVE__;  /* 桌面版：磁盘 md 是唯一真相 */
 var PRIO=['P0','P1','P2','P3'];
 var SCOPE={day:'今天',week:'本周',month:'本月',none:'不限'};
 var STATUSES=['inbox','todo','done','archived'];
@@ -540,27 +541,8 @@ function dueInfo(t){
 }
 
 /* ---------- 数据与本机缓存 ---------- */
-function seed(){
-  var fri=(function(){var d=parseDate(todayStr());return fmt(addDays(d,(5-d.getDay()+7)%7))})();
-  var raw=[
-    {title:'提交季度报表',p:0,scope:'day',due:todayStr()+' 15:00',tags:['报表','季度'],
-      note:'## 需求背景\n财务要 Q3 汇总口径，数据源在数仓 ads_fin_q3，需与上月模板保持一致。\n\n## 工作重点\n先核对口径差异，再跑数；异常值单独标注，不要直接覆盖。\n\n## 验收标准\n- 三张表口径一致\n- 异常值有备注\n- 15:00 前发出\n\n## 给 agent 的上下文\n读取本文件即可接手；结论追加到「处理记录」，不要改写上面的需求原文。'},
-    {title:'周五项目评审',p:1,scope:'week',due:fri+' 14:00',tags:['评审'],repeat:'FREQ=WEEKLY;INTERVAL=1;BYDAY=FR',
-      note:'## 需求背景\n新版本评审，重点看交互链路是否闭环。\n\n## 工作重点\n提前一天把原型链接发给参会人；收集意见后统一整理，不要当场改需求。\n\n> 这条是每周重复：完成本期会自动把 due 推到下周五，正文保持不动。'},
-    {title:'每日站会',p:2,scope:'day',due:todayStr()+' 09:30',tags:['例会'],repeat:'FREQ=DAILY;INTERVAL=1',
-      note:'## 工作重点\n三句话：昨天做完什么、今天做什么、卡在哪。\n\n> 每天重复，完成后自动推进到明天。'},
-    {title:'整理需求文档',p:2,scope:'week',due:'',tags:['文档'],
-      note:'## 需求背景\n把散在对话里的需求收拢成一份可交给 agent 的说明。\n\n## 验收标准\n- 每条都有背景和验收标准\n- 路径可引用，不依赖对话上下文'},
-    {title:'月度复盘提纲',p:2,scope:'month',due:nextMonthFirst(),tags:['复盘'],repeat:'FREQ=MONTHLY;INTERVAL=1;BYMONTHDAY=1',
-      note:'## 工作重点\n只写三件事：做成了什么、卡在哪、下月不做什么。\n\n> 每月 1 号重复。'},
-    {title:'整理书签',p:3,scope:'none',due:'',tags:[],note:''}
-  ];
-  return raw.map(function(t,i){
-    return {id:uid(),title:t.title,p:t.p,order:(i+1)*1024,scope:t.scope,due:t.due,tags:t.tags,
-      repeat:t.repeat||'',occurrences:0,lastCompleted:'',
-      status:'todo',created:todayStr(),changed:'',note:t.note,path:''};
-  });
-}
+/* 空库即干净起点：不预置任何演示数据。
+   任务只来自用户录入（收集箱 → 归类）或磁盘上已有的 .md。 */
 function migrate(t){
   if(!t||typeof t!=='object')return null;
   if(t.status==null)t.status=t.done?'done':'todo';
@@ -591,18 +573,28 @@ function loadLocal(){
     var raw=localStorage.getItem(KEY);
     if(!raw)raw=localStorage.getItem('workbook.v1');
     var d=JSON.parse(raw||'null');
-    if(!d)return seed();
+    if(!d)return [];
+    if(IS_NATIVE){                 /* 桌面版只从缓存恢复显示设置，任务一律读磁盘 */
+      if(typeof d.p0Cap==='number')state.p0Cap=d.p0Cap;
+      if(d.sortMode)state.sortMode=d.sortMode;
+      return [];
+    }
     var tasks=(Array.isArray(d.tasks)?d.tasks:[]).map(migrate).filter(Boolean);
-    if(!tasks.length&&!Array.isArray(d.tasks))return seed();
+    if(!tasks.length&&!Array.isArray(d.tasks))return [];
     if(tasks.length&&tasks.every(function(t){return t.order===0}))normalizeOrders(tasks);
     state.p0Cap=typeof d.p0Cap==='number'?d.p0Cap:3;
     if(d.sortMode)state.sortMode=d.sortMode;
     state.inbox=Array.isArray(d.inbox)?d.inbox.filter(function(x){return x&&x.raw}):[];
     return tasks;
-  }catch(e){return seed()}
+  }catch(e){return []}
 }
 function saveLocal(){
-  try{localStorage.setItem(KEY,JSON.stringify({version:2,tasks:state.tasks,inbox:state.inbox,p0Cap:state.p0Cap,sortMode:state.sortMode}))}catch(e){}
+  try{
+    var payload=IS_NATIVE
+      ?{version:2,tasks:[],inbox:[],p0Cap:state.p0Cap,sortMode:state.sortMode}  /* 不缓存任务，避免删掉的条目复活 */
+      :{version:2,tasks:state.tasks,inbox:state.inbox,p0Cap:state.p0Cap,sortMode:state.sortMode};
+    localStorage.setItem(KEY,JSON.stringify(payload));
+  }catch(e){}
 }
 
 var state={tasks:[],inbox:[],inboxDoc:INBOX_TPL,view:'month',selected:null,query:'',docOpen:true,docFor:null,
@@ -826,7 +818,6 @@ async function bootFromDisk(allowMigrate){
     }
     state.tasks=local;
   }
-  if(!state.tasks.length)state.tasks=seed();
   var dup={};state.tasks.forEach(function(t){if(dup[t.order])t.order=0;dup[t.order]=1});
   if(state.tasks.some(function(t){return !t.order}))normalizeOrders(state.tasks);
   undoStack.length=0;redoStack.length=0;
@@ -1073,8 +1064,11 @@ function renderTasks(){
   ensureSelection();
   var list=visible(),html='';
   if(!list.length){
-    html='<li class="empty-list">'+(state.showArchived?'归档区还是空的。':'这里还没有条目。')
-      +(state.query?'当前查找词「'+esc(state.query)+'」没有命中，清掉查找词试试。':'上面写一行回车就能记下；也可以换个视图看别的周期。')+'</li>';
+    var em=state.showArchived?'归档区还是空的。'
+      :state.query?'当前查找词「'+esc(state.query)+'」没有命中，清掉查找词试试。'
+      :!state.tasks.length?'空白工作簿。上面写一行回车就进收集箱，点「归类 →」会生成 tasks/ 里的一个 .md，右侧即可写需求正文。'
+      :'这个视图里没有条目，换个日 / 周 / 月视图看看。';
+    html='<li class="empty-list">'+em+'</li>';
   }else{
     list.forEach(function(t,i){
       var info=dueInfo(t),over=!!(info&&info.diff<0&&t.status!=='done'&&t.status!=='archived');
