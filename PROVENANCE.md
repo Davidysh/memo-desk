@@ -1,7 +1,7 @@
 # MemoDesk 环境与产物溯源清单
 
 > 记录原则：**依赖不散落、来源可追溯、产物可校验、命令可复现**。
-> 本文件与 `app/manifest.json` 配套：前者给人看，后者给机器核对（含 42 个产物的 SHA256）。
+> 本文件与 `app/manifest.json` 配套：前者给人看，后者给机器核对（含 44 个产物的 SHA256）。
 > 项目根：`C:\Users\YSH\WorkBuddy\2026-11-24-21-28-05\desktop-memo`
 
 ## 0. 结论
@@ -76,12 +76,12 @@ cd .. && node app/gen-manifest.js      # 重算 manifest.json（比对任意产�
 | 项目 | 命令 / 留档 | 结果 |
 |---|---|---|
 | 功能自检（P0 46 + P1 重复任务 89 + 命令面板 91） | `node tests/run-all.js` → `tests/out/last-run.json` | **226 / 226 通过，0 失败** |
-| 打包版 exe 真实运行 | `node app/verify.js`（连 CDP 9222）→ `app/verify-result.json` | **37 / 37 通过**，逐项明细可复核 |
+| 打包版 exe 真实运行 | `node app/verify.js`（连 CDP 9222）→ `app/verify-result.json` | **51 / 51 通过**，逐项明细可复核 |
 | 真实窗口渲染 | `app/verify-shot.png` | 干净空库界面、朱色「本地」角标、「空白工作簿」引导 |
 | 渲染证据 | `tests/out/screenshots/*.png`（18 张） | 浅色 / 深色 / 840px / 560px / 冲突弹窗 / 收集箱 / 命令面板 / 重复规则面板 |
 | 静态检查 | JS 语法 + DOM id/引用 | 67 个 id / 63 个引用，零缺失 |
 
-`verify.js` 验的是**跑起来的软件本身**，不是代码看起来对：原生桥接管 FSA、启动即连磁盘、**空库启动不预置任何演示数据**、托盘与两个全局热键已注册、验收自建基线夹具并让 `tasks/` 真的生成 `.md`、写命令只改 frontmatter 而正文逐字不动、`Ctrl+Z` 连磁盘一起回退、隐藏后进程仍驻留、验收任务自己走写通道清掉并恢复空库。
+`verify.js` 验的是**跑起来的软件本身**，不是代码看起来对：原生桥接管 FSA、启动即连磁盘、**空库启动不预置任何演示数据**、托盘与两个全局热键已注册、验收自建基线夹具并让 `tasks/` 真的生成 `.md`、写命令只改 frontmatter 而正文逐字不动、`Ctrl+Z` 连磁盘一起回退、隐藏后进程仍驻留、悬浮待办条创建与投影一致、点勾完成写盘、悬浮条输入进收集箱、验收任务自己走写通道清掉并恢复空库。透明无框窗口的 CDP 截屏在 Electron 45 有协议限制，悬浮条以 DOM 渲染断言代替截图。
 
 ## 5. 运行期写到项目外的路径（逐条登记）
 
@@ -100,7 +100,7 @@ cd .. && node app/gen-manifest.js      # 重算 manifest.json（比对任意产�
 
 - `environment`：运行时版本、142 个顶层包数、173 条 lockfile 记录、系统级安装声明
 - `downloads`：Electron zip 的 URL / 字节数 / 实测 SHA256 / 官方期望 SHA256 / 校验脚本 / 解压位置
-- `artifacts`：42 个文件（源码、脚本、文档、图标、界面、exe、zip、测试与验收留档）的相对路径 + 字节数 + SHA256
+- `artifacts`：44 个文件（源码、脚本、文档、图标、界面、exe、zip、测试与验收留档）的相对路径 + 字节数 + SHA256
 - `verification`：自动读取 `tests/out/last-run.json` 与 `app/verify-result.json`，写入通过数与运行时间，不会残留手写过期数字
 - `runtimePathsOutsideProject`、`reproduction`：路径登记、复现命令
 
@@ -123,6 +123,7 @@ desktop-memo/
 └── app/                        # 桌面软件工程（所有依赖都在这里）
     ├── package.json / package-lock.json / .npmrc
     ├── main.js / preload.js / native-bridge.js / sync.js
+    ├── widget.html              # 悬浮待办条（无框置顶小窗：今天待办 + 一键完成 + 快速记一笔）
     ├── start.js / stop.js / setup-electron.js / make_icon.py / verify.js
     ├── index.html              # 由 sync.js 生成的桌面界面
     ├── assets/                 # icon.png / icon.ico
@@ -132,7 +133,7 @@ desktop-memo/
     ├── manifest.json           # 机器可核对的产物清单
     ├── gen-manifest.js         # 重算清单
     ├── verify.js               # 打包版 exe 真实运行验收
-    ├── verify-result.json      # 验收逐项结果留档（37 项）
+    ├── verify-result.json      # 验收逐项结果留档（51 项）
     ├── verify-shot.png         # 真实窗口截图
     └── dist/MemoDesk-win32-x64/MemoDesk.exe   ← 双击运行
 ```

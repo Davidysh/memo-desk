@@ -12,12 +12,14 @@ const ICON_PNG = path.join(__dirname, 'assets', 'icon.png');
 const ICON_ICO = path.join(__dirname, 'assets', 'icon.ico');
 
 let win = null;
+let widget = null;
 let tray = null;
 let isQuitting = false;
 let cfg = null;
 let CFG_PATH = '';
 let ROOT = '';
 let saveTimer = null;
+let widgetSaveTimer = null;
 
 function today() {
   const d = new Date();
@@ -34,6 +36,8 @@ function defaultCfg() {
   return {
     dataDir: path.join(os.homedir(), 'MemoDesk'),
     bounds: null,
+    widgetBounds: null,
+    widgetOn: true,
     alwaysOnTop: false,
     openAtLogin: false,
     hotkey: 'Alt+N',
@@ -152,12 +156,79 @@ function createWindow() {
   });
 }
 
+/* ---------- 悬浮待办条：常驻桌面的小窗 ----------
+ * 无框、置顶、可拖动、不占任务栏。数据由主窗口渲染层投影推送，
+ * 写操作（完成 / 记一笔）转发给主窗口执行，写通道仍然只有一条。 */
+function pushWidget() {
+  if (!widget || !win || !win.webContents) return;
+  try {
+    win.webContents.executeJavaScript('window.__wbProject ? window.__wbProject() : null', true)
+      .then(function (data) { if (data) HANDLERS['widget:push'](data); })
+      .catch(function () { /* 主窗口还没就绪 */ });
+  } catch (e) { /* 同上 */ }
+}
+function saveWidgetBounds() {
+  if (!widget || !widget.isVisible()) return;
+  const b = widget.getBounds();
+  cfg.widgetBounds = { x: b.x, y: b.y, width: b.width, height: b.height };
+  clearTimeout(widgetSaveTimer);
+  widgetSaveTimer = setTimeout(writeCfg, 400);
+}
+function createWidget() {
+  const b = cfg.widgetBounds && cfg.widgetBounds.width >= 200 ? cfg.widgetBounds : null;
+  widget = new BrowserWindow({
+    title: 'MemoDesk · 今天',
+    icon: fs.existsSync(ICON_ICO) ? ICON_ICO : ICON_PNG,
+    width: b ? b.width : 300,
+    height: b ? b.height : 216,
+    x: b ? b.x : undefined,
+    y: b ? b.y : undefined,
+    minWidth: 220,
+    minHeight: 140,
+    maxWidth: 460,
+    maxHeight: 640,
+    frame: false,
+    transparent: true,
+    resizable: true,
+    alwaysOnTop: true,
+    skipTaskbar: true,
+    show: false,
+    backgroundColor: '#00000000',
+    webPreferences: {
+      preload: path.join(__dirname, 'preload.js'),
+      contextIsolation: true,
+      nodeIntegration: false,
+      sandbox: false,
+      spellcheck: false
+    }
+  });
+  widget.setAlwaysOnTop(true, 'screen-saver');
+  widget.loadFile(path.join(__dirname, 'widget.html'));
+  widget.on('move', saveWidgetBounds);
+  widget.on('resize', saveWidgetBounds);
+  widget.on('close', function (e) {
+    if (!isQuitting) { e.preventDefault(); widget.hide(); }
+  });
+  widget.on('closed', function () { widget = null; });
+}
+
+function showWidget() {
+  if (!widget) return;
+  widget.show();
+  if (!cfg.widgetOn) { cfg.widgetOn = true; writeCfg(); rebuildTray(); }
+}
+
 /* ---------- 托盘 ---------- */
 function rebuildTray() {
   if (!tray) return;
   const menu = Menu.buildFromTemplate([
     { label: '显示 / 隐藏  ' + cfg.hotkey, click: toggleWindow },
     { label: '快速记一笔  ' + cfg.quickHotkey, click: quickAdd },
+    { label: '显示悬浮待办条', type: 'checkbox', checked: !!cfg.widgetOn, click: function (item) {
+        cfg.widgetOn = item.checked; writeCfg();
+        if (!item.checked) { if (widget) widget.hide(); }
+        else showWidget();
+      } },
     { label: '打开数据目录', click: function () { shell.openPath(ROOT); } },
     { label: '切换数据目录…', click: function () { pickDir(true); } },
     { type: 'separator' },
@@ -313,6 +384,39 @@ const HANDLERS = {
   notify: function (title, body) {
     try { new Notification({ title: String(title), body: String(body || '') }).show(); } catch (e) {}
     return { ok: true };
+  },
+  /* ---------- 悬浮条通道 ----------
+   * widget:push —— 主窗口渲染层把「今天投影」发给 widget（只读数据）
+   * widget:act —— widget 把用户操作转发回主窗口渲染层执行（仍走唯一写通道） */
+  'widget:push': function (payload) {
+    if (widget && widget.webContents) widget.webContents.send('wb:event', 'widget-data', payload);
+    return { ok: true };
+  },
+  'widget:act': function (act, arg) {
+    if (!win || !win.webContents) return { ok: false, error: '主窗口未就绪' };
+    var code = '';
+    if (act === 'done') code = 'window.__wbAct && window.__wbAct("done",' + JSON.stringify(String(arg)) + ')';
+    else if (act === 'open') code = 'window.__wbAct && window.__wbAct("open",' + JSON.stringify(String(arg)) + ')';
+    else if (act === 'add') code = 'window.__wbAct && window.__wbAct("add",' + JSON.stringify(String(arg)) + ')';
+    else return { ok: false, error: '未知操作：' + act };
+    try { win.webContents.executeJavaScript(code, true); showWindow(); return { ok: true }; }
+    catch (e) { return { ok: false, error: e.message }; }
+  },
+  'widget:state': function (action) {
+    if (!widget) return { ok: false, error: '悬浮条未创建' };
+    if (action === 'hide') { widget.hide(); }
+    else if (action === 'show') { showWidget(); }
+    else if (action === 'toggle') { widget.isVisible() ? widget.hide() : showWidget(); }
+    if (action === 'hide') { cfg.widgetOn = false; writeCfg(); rebuildTray(); }
+    return { ok: true, visible: !!(widget && widget.isVisible()) };
+  },
+  'widget:move': function (dx, dy) {
+    if (!widget) return { ok: false };
+    try {
+      var b = widget.getBounds();
+      widget.setPosition(b.x + Number(dx), b.y + Number(dy));
+    } catch (e) {}
+    return { ok: true };
   }
 };
 
@@ -351,15 +455,23 @@ if (!app.requestSingleInstanceLock()) {
 
     registerIPC();
     createWindow();
+    createWidget();
     createTray();
     registerHotkeys();
     applyLogin();
+
+    // 悬浮条：主窗口就绪后先推一次，之后由渲染层在每次 commit / 磁盘重扫后主动推
+    setTimeout(function () { if (cfg.widgetOn) showWidget(); pushWidget(); }, 900);
+    setInterval(pushWidget, 30 * 1000);   // 兜底：投影丢了也能在半分钟内自愈
 
     setTimeout(checkDue, 4000);
     setInterval(checkDue, 30 * 60 * 1000);
   });
 
-  app.on('activate', function () { if (BrowserWindow.getAllWindows().length === 0) createWindow(); else showWindow(); });
+  app.on('activate', function () {
+    if (BrowserWindow.getAllWindows().length === 0) { createWindow(); createWidget(); }
+    else showWindow();
+  });
   app.on('will-quit', function () { globalShortcut.unregisterAll(); });
   // 关闭所有窗口不退出：常驻托盘
   app.on('window-all-closed', function (e) { /* 什么都不做，托盘继续运行 */ });

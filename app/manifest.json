@@ -1,6 +1,6 @@
 {
   "schema": "memodesk-provenance/1",
-  "generatedAt": "2026-12-01T15:04:04.320Z",
+  "generatedAt": "2026-12-01T16:28:59.726Z",
   "generator": "app/gen-manifest.js",
   "projectRoot": "C:/Users/YSH/WorkBuddy/2026-11-24-21-28-05/desktop-memo",
   "environment": {
@@ -49,28 +49,28 @@
     },
     {
       "path": "index.html",
-      "bytes": 101429,
-      "sha256": "ddcd2e0920c201cad906bd450c9f5f45ee506aa7856a238d7cd1030b1ca7f033"
+      "bytes": 102507,
+      "sha256": "8ff6eadab16a0d3139fbc148f1d2672357bda29fcd95d8721ff0a18c8be60e79"
     },
     {
       "path": "PLAN.md",
       "bytes": 38796,
-      "sha256": "4b49401dd9e5a66ea258532da81ec56dc6154386b96b04398e6b162b122f1f59"
+      "sha256": "d5e036ce935c2a93184c44e59c4b7103aebcb7d27bfba33b86d10c5cdf9e9adc"
     },
     {
       "path": "PROVENANCE.md",
-      "bytes": 13000,
-      "sha256": "34372e60e1b77b50dd91393d036eb5cf86247b93a3dabdedd3267929184a18ce"
+      "bytes": 13329,
+      "sha256": "e801ecb5b2aa50fed5e1e34807c9c40a76ab2f7167ad651af365d412e70ce08b"
     },
     {
       "path": "USAGE.md",
-      "bytes": 8295,
-      "sha256": "8e0c059799cec095e4cb8abb3e4349f631b70129f11136f65254be42886af1a2"
+      "bytes": 8912,
+      "sha256": "9af2769a9ff4cd72036c76f7499d6cd815f4c3392bd487614e61739fedf5e6dd"
     },
     {
       "path": "tests/README.md",
       "bytes": 2525,
-      "sha256": "9488f9ba0a3b69d943bf905e8d04102540d236d4af76d47f04453b9309d29b3b"
+      "sha256": "675bd1d8fb1b9b5c426ad16b2d73fd6f9c2a0dce88478940d165a9cf3f5fdb15"
     },
     {
       "path": "app/package.json",
@@ -89,8 +89,8 @@
     },
     {
       "path": "app/main.js",
-      "bytes": 14386,
-      "sha256": "b6ab0fdc29fbfe3c6dcd35c4efb399201181e7be991fb49778c7b82b231f87d4"
+      "bytes": 18994,
+      "sha256": "d16e47f861a73e1bb0b8dcef50618c0c388356bd5d4e98762e88f9f2e5f5b2f3"
     },
     {
       "path": "app/preload.js",
@@ -99,13 +99,18 @@
     },
     {
       "path": "app/native-bridge.js",
-      "bytes": 7075,
-      "sha256": "19a1869f6c45293053c52a7b9635d1f1131f66320c6a4b7bcf5eacd2688e1a62"
+      "bytes": 7594,
+      "sha256": "2939dbe22f96cfebd086bff5c4703bbedb051bd26f8627712e99a0a30ecaeecd"
     },
     {
       "path": "app/sync.js",
       "bytes": 1710,
       "sha256": "0dd2851828fb87e4de707d3d7aaf53d3246167e834ac516aef7616776be21b1c"
+    },
+    {
+      "path": "app/widget.html",
+      "bytes": 6619,
+      "sha256": "7240be38a4c80a52b9b4e35c544dd16c5e42f0cc2358760022f9e39e7824cef3"
     },
     {
       "path": "app/setup-electron.js",
@@ -129,13 +134,13 @@
     },
     {
       "path": "app/index.html",
-      "bytes": 101620,
-      "sha256": "574ac2bb166e64f84af3926f0048dbf5b83edfb363bc19c7cd8169e9ab8cf343"
+      "bytes": 102698,
+      "sha256": "e644001440b79870d4bbde1836a339cabbea12e33b28eb2af0e05a242b3a02e7"
     },
     {
       "path": "app/verify.js",
-      "bytes": 14493,
-      "sha256": "157fad7c6d76f0ef5fe9f158f253b9a7944093e6e9d8a21d84e8415ecd2f3240"
+      "bytes": 23376,
+      "sha256": "0a05e73368a190c4c51f622676e916a2d450f3687519773664173eac151e95d8"
     },
     {
       "path": "app/assets/icon.png",
@@ -149,18 +154,18 @@
     },
     {
       "path": "app/verify-shot.png",
-      "bytes": 53450,
-      "sha256": "4917d086d8dac325e36fd02a10655627bb151a1127973daffb781c092304795c"
+      "bytes": 36988,
+      "sha256": "4946319192df9dce22797ca04b088627c946ee2518fd8e86bd7ccc8eed490272"
     },
     {
       "path": "app/verify-result.json",
-      "bytes": 4943,
-      "sha256": "2f6f8b4cfedde5437b057e5e9fda02e425bfcbbd3c931642669eeaa081120291"
+      "bytes": 6576,
+      "sha256": "deb58cbc960d4ba2af56af9388d7b35b399c4b83cee741ff9fc7a4f970756374"
     },
     {
       "path": "app/gen-manifest.js",
-      "bytes": 8580,
-      "sha256": "62697e8ccbf1080298b518ac4e715a20b28f28c61ab442e7e86459aee935d8fe"
+      "bytes": 8660,
+      "sha256": "2d3e9ba1334d2ae4144b5f1c9ace17397df5b51194a24e264def9188673d41c1"
     },
     {
       "path": "tests/collect.js",
@@ -215,7 +220,7 @@
     {
       "path": "tests/out/last-run.json",
       "bytes": 957,
-      "sha256": "58bac1387443bb0382a0de7999b8d683939f445049df4cb5e1ae5588a81c5af3"
+      "sha256": "7b274bdeee6d9018b77f14299525a69cca11fec0afe7bd393d0c666f34a365bf"
     },
     {
       "path": "app/dist/MemoDesk-win32-x64/MemoDesk.exe",
@@ -224,13 +229,18 @@
     },
     {
       "path": "app/dist/MemoDesk-win32-x64/resources/app/index.html",
-      "bytes": 101620,
-      "sha256": "574ac2bb166e64f84af3926f0048dbf5b83edfb363bc19c7cd8169e9ab8cf343"
+      "bytes": 102698,
+      "sha256": "e644001440b79870d4bbde1836a339cabbea12e33b28eb2af0e05a242b3a02e7"
+    },
+    {
+      "path": "app/dist/MemoDesk-win32-x64/resources/app/widget.html",
+      "bytes": 6619,
+      "sha256": "7240be38a4c80a52b9b4e35c544dd16c5e42f0cc2358760022f9e39e7824cef3"
     },
     {
       "path": "app/dist/MemoDesk-win32-x64/resources/app/main.js",
-      "bytes": 14386,
-      "sha256": "b6ab0fdc29fbfe3c6dcd35c4efb399201181e7be991fb49778c7b82b231f87d4"
+      "bytes": 18994,
+      "sha256": "d16e47f861a73e1bb0b8dcef50618c0c388356bd5d4e98762e88f9f2e5f5b2f3"
     },
     {
       "path": "app/dist/MemoDesk-win32-x64/resources/app/preload.js",
@@ -239,8 +249,8 @@
     },
     {
       "path": "app/dist/MemoDesk-win32-x64/resources/app/native-bridge.js",
-      "bytes": 7075,
-      "sha256": "19a1869f6c45293053c52a7b9635d1f1131f66320c6a4b7bcf5eacd2688e1a62"
+      "bytes": 7594,
+      "sha256": "2939dbe22f96cfebd086bff5c4703bbedb051bd26f8627712e99a0a30ecaeecd"
     },
     {
       "path": "app/.electron-zip/electron-v45.5.0-win32-x64.zip",
@@ -277,9 +287,9 @@
   ],
   "verification": {
     "unitAndFunctional": "tests/out/last-run.json",
-    "unitSummary": "226/226 @ 2026-12-01T14:58:52.455Z",
+    "unitSummary": "226/226 @ 2026-12-01T15:35:47.418Z",
     "packagedExe": "app/verify-result.json",
-    "packagedExeSummary": "37/37 @ 2026-12-01T15:02:14.205Z",
+    "packagedExeSummary": "51/51 @ 2026-12-01T16:27:13.207Z",
     "screenshot": "app/verify-shot.png"
   }
 }

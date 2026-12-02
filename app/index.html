@@ -272,7 +272,7 @@ h1{font-family:var(--serif);font-size:22px;font-weight:400;margin:0;letter-spaci
     <main class="index-page">
       <form class="capture" id="addForm">
         <span class="capture-no">+</span>
-        <input id="addInput" autocomplete="off" placeholder="记一笔… 例如「明天 15:00 交周报 !高 #工作」" aria-label="新条目">
+        <input id="addInput" autocomplete="off" placeholder="记一笔…" aria-label="新条目">
         <button type="submit">记进收集箱</button>
       </form>
 
@@ -309,8 +309,7 @@ h1{font-family:var(--serif);font-size:22px;font-weight:400;margin:0;letter-spaci
 
     <section class="doc-page" aria-label="条目详情">
       <div class="doc-empty" id="docEmpty">
-        <span class="lead">这一页，写的是左边那条。</span>
-        挑一条待办，这里就是它的详细说明：需求背景、工作重点、验收标准，或者直接交给 agent 读的上下文。每条任务对应磁盘上一个真实的 .md 文件；工作簿初始是空的，只有你自己写下的内容才会出现在这里。
+        <span class="lead">左边挑一条，这里写它的详细说明。</span>
       </div>
       <div id="docContent" hidden>
         <div class="doc-head">
@@ -417,7 +416,7 @@ var IS_NATIVE=!!window.__WBNATIVE__;  /* 桌面版：磁盘 md 是唯一真相 *
 var PRIO=['P0','P1','P2','P3'];
 var SCOPE={day:'今天',week:'本周',month:'本月',none:'不限'};
 var STATUSES=['inbox','todo','done','archived'];
-var INBOX_TPL='# 收集箱\n\n> 一行一条，随手记；`!高` `!中` `#标签` `今天/本周/本月` `15:00` 可直接写在行里。\n> 重复规则也可直接写：`每天` `每周一、三、五` `每月1、15号` `每2周` `截至 2026-12-31`。\n> 归类后这一行会移走，并在 tasks/ 下生成独立的 .md。行尾注释是条目 id，请勿删除。\n> agent 也可以直接往这里追加 `- [ ] 一行文字`。\n\n';
+var INBOX_TPL='# 收集箱\n\n> 一行一条；标记写在行里（!高 !中 #标签 今天 15:00 每天 每周一）。行尾 id 注释勿删。\n\n';
 function $(id){return document.getElementById(id)}
 function uid(){return 't'+Date.now().toString(36)+Math.random().toString(36).slice(2,6)}
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
@@ -824,7 +823,7 @@ async function bootFromDisk(allowMigrate){
   undoStack.length=0;redoStack.length=0;
   state.connected=true;state.selected=null;state.docFor=null;
   saveLocal();render();
-  toast('已连接 '+state.dirName+' · 磁盘上 '+state.tasks.length+' 条任务、'+state.inbox.length+' 条待归类');
+  toast('已连接 '+state.dirName);
 }
 
 /* ---------- 命令通道 ---------- */
@@ -1046,7 +1045,7 @@ function renderInbox(){
       +'<span class="ib-tok">'+esc(tokensOf(x.raw))+'</span>'
       +'<button class="ib-go" data-ib="promote" data-inbox="'+esc(x.id)+'">归类 →</button></li>';
   });
-  if(!state.inbox.length)h='<li class="inbox-none">空的。上面写一行，回车就落进收集箱，不用先想周期和优先级。</li>';
+  if(!state.inbox.length)h='<li class="inbox-none">空</li>';
   $('inboxList').innerHTML=h;
   var strip=$('inboxStrip'),sel=null;
   for(var i=0;i<state.inbox.length;i++)if(state.inbox[i].id===state.inboxSel)sel=state.inbox[i];
@@ -1067,7 +1066,7 @@ function renderTasks(){
   if(!list.length){
     var em=state.showArchived?'归档区还是空的。'
       :state.query?'当前查找词「'+esc(state.query)+'」没有命中，清掉查找词试试。'
-      :!state.tasks.length?'空白工作簿。上面写一行回车就进收集箱，点「归类 →」会生成 tasks/ 里的一个 .md，右侧即可写需求正文。'
+      :!state.tasks.length?'写一行，回车记下来。'
       :'这个视图里没有条目，换个日 / 周 / 月视图看看。';
     html='<li class="empty-list">'+em+'</li>';
   }else{
@@ -1134,7 +1133,7 @@ function updateMarker(){
   var t=find(state.selected)||visible()[0],p=t?t.p:0;
   $('marker').style.top=(12.5+p*25)+'%';
 }
-function render(){renderInbox();renderTasks();renderDoc();updateMarker();renderConn()}
+function render(){renderInbox();renderTasks();renderDoc();updateMarker();renderConn();window.__wbPush&&window.__wbPush()}
 
 /* ---------- 写操作（全部走 commit） ---------- */
 function addFromInput(){
@@ -1844,6 +1843,47 @@ window.__wb={state:state,PRIO:PRIO,SCOPE:SCOPE,FS:FS,undoStack:undoStack,redoSta
   palMove:palMove,palComplete:palComplete,palRender:palRender,
   fuzzyScore:fuzzyScore,palScore:palScore,cmdAvailable:cmdAvailable,cmdWhy:cmdWhy,
   curTask:curTask,palInboxId:palInboxId,palMoveSel:palMoveSel};
+
+/* ---------- 悬浮条接口（桌面版注入；浏览器版为 no-op） ----------
+ * __wbProject：把「今天 + 收集箱」投影成小窗需要的极简结构。
+ * __wbAct：悬浮条上的操作转回唯一写通道执行。
+ * 注意：开关由 native-bridge.js 写在 window.WB_WIDGET_ON（IIFE 外），
+ * 这里读 window 上的值，避免闭包局部变量把它遮住。 */
+window.__wbProject=function(){
+  if(!window.WB_WIDGET_ON)return null;
+  var today=todayStr();
+  var list=state.tasks.filter(function(t){
+    if(t.status==='archived')return false;
+    if(t.status==='done')return false;
+    var info=dueInfo(t);
+    if(isRecurring(t))return !info||info.diff<=0;      /* 到期或逾期的本期 */
+    if(t.due)return (t.due.slice(0,10)<=today);         /* 有截止日的：今天及以前 */
+    return t.scope==='day';                             /* 没写截止日就看周期标签 */
+  }).sort(function(a,b){return a.p-b.p||a.order-b.order}).slice(0,7)
+    .map(function(t){return {id:t.id,title:t.title,p:t.p,over:!!(dueInfo(t)&&dueInfo(t).diff<0)}});
+  var doneToday=state.tasks.filter(function(t){
+    return t.status==='done'&&(t.lastCompleted===today||t.changed===today||t.changed.indexOf(today)===0);
+  }).length;
+  return {date:today,inbox:state.inbox.length,tasks:list,doneToday:doneToday};
+};
+window.__wbAct=function(act,arg){
+  if(act==='done'){toggleDone(arg);}
+  else if(act==='open'){
+    var t=state.tasks.filter(function(x){return x.id===arg})[0];
+    if(t){state.selected=t.id;state.docOpen=true;state.docFor=null;render()}
+  }
+  else if(act==='add'){
+    var el=$('addInput');
+    if(el){el.value=String(arg||'');addFromInput()}
+  }
+  window.__wbPush&&window.__wbPush();
+  return true;
+};
+window.__wbPush=function(){
+  if(!window.WB_WIDGET_ON||!window.memoDesk||!window.memoDesk.isNative)return;
+  var d=window.__wbProject();
+  try{window.memoDesk.invoke('widget:push',d)}catch(e){}
+};
 })();
 </script>
 </body>

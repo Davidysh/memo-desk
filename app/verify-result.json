@@ -1,12 +1,12 @@
 {
   "schema": "memodesk-verify/1",
-  "at": "2026-12-01T15:02:14.205Z",
+  "at": "2026-12-01T16:27:13.207Z",
   "target": "app/dist/MemoDesk-win32-x64/MemoDesk.exe（真实运行的打包版，经 CDP 连接）",
   "cdpPort": 9222,
   "dataDir": "C:\\Users\\YSH\\WorkBuddy\\2026-11-24-21-28-05\\desktop-memo\\data",
   "screenshot": "app/verify-shot.png",
-  "total": 37,
-  "pass": 37,
+  "total": 51,
+  "pass": 51,
   "fail": 0,
   "checks": [
     {
@@ -87,7 +87,7 @@
     {
       "name": "空库显示上手引导",
       "pass": true,
-      "extra": "空白工作簿。上面写一行回车就进收集箱，点「归类 →」会生成 tasks/ 里的一"
+      "extra": "写一行，回车记下来。"
     },
     {
       "name": "空库右页显示说明",
@@ -183,6 +183,76 @@
       "name": "验收后恢复空库",
       "pass": true,
       "extra": "0 个 md"
+    },
+    {
+      "name": "悬浮条窗口已创建",
+      "pass": true,
+      "extra": "file:///C:/Users/YSH/WorkBuddy/2026-11-24-21-28-05/desktop-memo/app/dist/MemoDesk-win32-x64/resources/app/widget.html"
+    },
+    {
+      "name": "悬浮条收到投影数据",
+      "pass": true,
+      "extra": "2026-12-02"
+    },
+    {
+      "name": "悬浮条可调用主进程 IPC（preload 白名单生效）",
+      "pass": true,
+      "extra": ""
+    },
+    {
+      "name": "投影与悬浮条一致",
+      "pass": true,
+      "extra": "主窗 0 条 / 悬浮 0 条"
+    },
+    {
+      "name": "悬浮条显示今天夹具（scope=day 进投影）",
+      "pass": true,
+      "extra": "悬浮条 1 条：悬浮条勾选验收"
+    },
+    {
+      "name": "悬浮条点勾完成 → 转发主窗口",
+      "pass": true,
+      "extra": ""
+    },
+    {
+      "name": "完成状态写入内存 + 磁盘 md",
+      "pass": true,
+      "extra": "status=done"
+    },
+    {
+      "name": "完成不改写正文",
+      "pass": true,
+      "extra": ""
+    },
+    {
+      "name": "悬浮条完成可撤销（连磁盘回退）",
+      "pass": true,
+      "extra": "status=todo"
+    },
+    {
+      "name": "悬浮条输入 → 收集箱 +1",
+      "pass": true,
+      "extra": "1 → 2"
+    },
+    {
+      "name": "悬浮条输入落到 inbox.md",
+      "pass": true,
+      "extra": ""
+    },
+    {
+      "name": "悬浮条 DOM 已渲染（条目/顶栏/输入行）",
+      "pass": true,
+      "extra": "items=2"
+    },
+    {
+      "name": "悬浮条残留已清理",
+      "pass": true,
+      "extra": ""
+    },
+    {
+      "name": "最终恢复空库（含悬浮条路径）",
+      "pass": true,
+      "extra": ""
     },
     {
       "name": "界面显示原生本地角标",

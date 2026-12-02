@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>MemoDesk · 今天</title>
+<style>
+:root{
+  --paper:#FBFAF7;--ink:#26241F;--muted:#8A8577;--line:#E5E1D6;
+  --verm:#B5442D;--indigo:#3D5A80;--green:#5A7247;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden}
+body{
+  font:13px/1.45 -apple-system,"Segoe UI","Microsoft YaHei",sans-serif;
+  color:var(--ink);background:transparent;
+  -webkit-user-select:none;user-select:none;
+  display:flex;flex-direction:column;
+}
+.card{
+  flex:1;display:flex;flex-direction:column;min-height:0;
+  background:var(--paper);
+  border:1px solid var(--line);
+  border-radius:10px;
+  box-shadow:0 6px 24px rgba(38,36,31,.14),0 1px 3px rgba(38,36,31,.08);
+  margin:6px;overflow:hidden;
+}
+/* 顶栏：拖动手柄 + 日期 + 计数 */
+.bar{
+  -webkit-app-region:drag;
+  display:flex;align-items:baseline;gap:6px;
+  padding:9px 12px 7px;cursor:default;
+  border-bottom:1px solid var(--line);
+}
+.bar .t{font-weight:600;font-size:12.5px;letter-spacing:.02em}
+.bar .d{color:var(--muted);font-size:11px;margin-left:auto;white-space:nowrap}
+.bar .n{color:var(--verm);font-size:11px;font-weight:600;white-space:nowrap}
+/* 列表 */
+.list{flex:1;overflow-y:auto;padding:4px 6px;min-height:0}
+.list::-webkit-scrollbar{width:4px}
+.list::-webkit-scrollbar-thumb{background:var(--line);border-radius:2px}
+.it{
+  display:flex;align-items:center;gap:8px;
+  padding:5px 6px;border-radius:7px;cursor:pointer;
+}
+.it:hover{background:rgba(61,90,128,.07)}
+.it:active{background:rgba(61,90,128,.13)}
+.dot{width:7px;height:7px;border-radius:50%;flex:none}
+.d0{background:var(--verm)} .d1{background:#C07A3B} .d2{background:var(--indigo)} .d3{background:var(--muted)}
+.tt{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tt.over{color:var(--verm)}
+.empty{color:var(--muted);padding:10px 8px;text-align:center}
+/* 完成动效 */
+.it.gone{animation:pop .28s ease forwards}
+@keyframes pop{to{opacity:0;transform:translateX(14px)}}
+/* 底部输入行：随时记一笔 */
+.row{
+  display:flex;align-items:center;gap:6px;
+  border-top:1px solid var(--line);padding:6px 8px;
+  background:rgba(236,234,228,.55);
+}
+.row .plus{color:var(--muted);font-weight:700;flex:none}
+.row input{
+  flex:1;min-width:0;border:none;outline:none;background:transparent;
+  font:13px/1.4 inherit;color:var(--ink);
+  -webkit-app-region:no-drag;user-select:text;
+}
+.row input::placeholder{color:var(--muted)}
+.row .go{
+  border:1px solid var(--line);background:var(--paper);color:var(--muted);
+  border-radius:6px;padding:2px 8px;font-size:11px;cursor:pointer;flex:none;
+}
+.row .go:hover{color:var(--indigo);border-color:var(--indigo)}
+/* 右键菜单 */
+.ctx{
+  position:fixed;z-index:9;min-width:150px;
+  background:var(--paper);border:1px solid var(--line);border-radius:8px;
+  box-shadow:0 8px 24px rgba(38,36,31,.16);padding:4px;
+  font-size:12px;display:none;
+}
+.ctx button{
+  display:block;width:100%;text-align:left;border:none;background:none;
+  padding:6px 10px;border-radius:5px;cursor:pointer;font:inherit;color:var(--ink);
+}
+.ctx button:hover{background:rgba(61,90,128,.09)}
+.ctx .sep{height:1px;background:var(--line);margin:4px 2px}
+</style>
+</head>
+<body>
+<div class="card" id="card">
+  <div class="bar" id="bar">
+    <span class="t">今天</span>
+    <span class="n" id="cnt"></span>
+    <span class="d" id="date"></span>
+  </div>
+  <div class="list" id="list"></div>
+  <div class="row">
+    <span class="plus">＋</span>
+    <input id="q" placeholder="记一笔…" autocomplete="off" spellcheck="false">
+    <button class="go" id="go" title="回车也可以">记下</button>
+  </div>
+</div>
+<div class="ctx" id="ctx">
+  <button data-c="open">打开 MemoDesk</button>
+  <button data-c="hide">收起悬浮条</button>
+  <div class="sep"></div>
+  <button data-c="quit">退出 MemoDesk</button>
+</div>
+<script>
+(function(){
+'use strict';
+var N=window.memoDesk;
+function $(id){return document.getElementById(id)}
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+var DATA=null;   /* {date,inbox,tasks:[{id,title,p,over}],doneToday} */
+
+function render(){
+  if(!DATA)return;
+  $('date').textContent=DATA.date?DATA.date.slice(5).replace('-','/'):'';
+  var ts=DATA.tasks||[];
+  $('cnt').textContent=ts.length?ts.length+' 条':'';
+  var h='';
+  ts.forEach(function(t){
+    h+='<div class="it" data-id="'+esc(t.id)+'">'
+      +'<span class="dot d'+(t.p||2)+'"></span>'
+      +'<span class="tt'+(t.over?' over':'')+'" title="'+esc(t.title)+'">'+esc(t.title)+'</span>'
+      +'</div>';
+  });
+  if(!ts.length)h='<div class="empty">今天没有待办</div>';
+  if(DATA.inbox)h+='<div class="it" data-inbox="1" title="收集箱里还有 '+DATA.inbox+' 条没归类"><span class="dot" style="background:var(--muted)"></span><span class="tt" style="color:var(--muted)">收集箱 '+DATA.inbox+' 条</span></div>';
+  $('list').innerHTML=h;
+}
+
+/* 数据到达 */
+if(N&&N.onEvent){
+  N.onEvent(function(name,payload){
+    if(name==='widget-data'&&payload){DATA=payload;render()}
+  });
+}
+
+/* 点条目 = 标完成；点「收集箱」= 打开主窗 */
+$('list').addEventListener('click',function(e){
+  var it=e.target.closest('.it');
+  if(!it||it.dataset.inbox){
+    if(it)N.invoke('widget:act','open','');
+    return;
+  }
+  var id=it.dataset.id;
+  it.classList.add('gone');
+  setTimeout(function(){N.invoke('widget:act','done',id)},150);
+});
+
+/* 输入行：回车 / 按钮都记一笔（自动归入收集箱） */
+function add(){
+  var v=$('q').value.trim();
+  if(!v)return;
+  $('q').value='';
+  N.invoke('widget:act','add',v);
+}
+$('q').addEventListener('keydown',function(e){if(e.key==='Enter')add()});
+$('go').addEventListener('click',add);
+
+/* 右键菜单 */
+document.addEventListener('contextmenu',function(e){
+  e.preventDefault();
+  var m=$('ctx');
+  m.style.display='block';
+  m.style.left=Math.min(e.clientX,window.innerWidth-160)+'px';
+  m.style.top=Math.min(e.clientY,window.innerHeight-110)+'px';
+});
+document.addEventListener('click',function(e){
+  var b=e.target.closest('#ctx button');
+  $('ctx').style.display='none';
+  if(!b)return;
+  var c=b.dataset.c;
+  if(c==='open')N.invoke('widget:act','open','');
+  else if(c==='hide')N.invoke('widget:state','hide');
+  else if(c==='quit')N.invoke('windowAction','quit');
+});
+
+/* 双击顶栏 = 展开主窗口 */
+$('bar').addEventListener('dblclick',function(){N.invoke('widget:act','open','')});
+
+/* 自动验收入口 */
+window.__wd={get:function(){return DATA}};
+})();
+</script>
+</body>
+</html>

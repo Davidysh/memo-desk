@@ -506,7 +506,7 @@ lastCompleted: 2026-11-20
 - Electron 二进制放在 `app/.electron-zip/`，从 npmmirror 镜像下载后，用 npm 包内**官方 checksums.json 的 SHA256** 校验通过才离线解压；`npm run dist` 用 `--electron-zip-dir` 全程离线
 - 早期散在 `%LOCALAPPDATA%\Temp` 的 7 个自检生成器已由 `tests/collect.js` 收进 `tests/`，输出改到 `tests/out/`；临时备份收进 `app/.verify-backup/`
 - 18 张渲染证据截图收进 `tests/out/screenshots/`；`tests/run-all.js` 一键复现全部自检
-- `app/manifest.json` 登记 42 个产物的 SHA256、运行时版本、下载地址与官方期望校验值、复现命令；`verification` 段自动读取两份验收 JSON 的通过数与时间，不留手写过期数字；`python app/make_icon.py` 只用标准库生成图标，无第三方素材
+- `app/manifest.json` 登记 44 个产物的 SHA256、运行时版本、下载地址与官方期望校验值、复现命令；`verification` 段自动读取两份验收 JSON 的通过数与时间，不留手写过期数字；`python app/make_icon.py` 只用标准库生成图标，无第三方素材
 - `.gitignore` 排除大二进制与运行期数据（仓库约 3.4 MB）；`.gitattributes` 用 `* -text` 保证 clone 后哈希可跨机器复核，细节见 `PROVENANCE.md` 第 8 节
 - `USAGE.md` 为面向使用者的简版说明（启动/托盘、录入语法、md 正文与 agent 协作、重复任务、快捷键、目录结构）
 - `app/verify.js` 每次跑完自动写出 `app/verify-result.json`（37 项逐条结果 + 时间 + 数据目录），桌面验收不再只有屏幕输出
@@ -532,7 +532,7 @@ lastCompleted: 2026-11-20
 desktop-memo/app/dist/MemoDesk-win32-x64/MemoDesk.exe   ← 双击运行（便携版，358 MB）
 desktop-memo/USAGE.md                                   ← 使用说明（简版）
 desktop-memo/PROVENANCE.md                              ← 环境与产物溯源
-desktop-memo/app/manifest.json                          ← 机器可核对的 SHA256 清单（42 项，零缺失）
+desktop-memo/app/manifest.json                          ← 机器可核对的 SHA256 清单（44 项，零缺失）
 desktop-memo/app/verify-result.json                     ← 桌面真机验收 37 项逐条留档
 ```
 

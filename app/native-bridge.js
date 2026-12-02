@@ -116,6 +116,10 @@
   /* ---------- 原生形态的可见提示与附加命令 ---------- */
   document.addEventListener('DOMContentLoaded', function () {
     var W = window.__wb;
+
+    /* 悬浮条数据投影：桌面版开启后，render() 每次都会自动推送 */
+    window.WB_WIDGET_ON = true;
+
     call('getRoot').then(function (r) {
       ROOT = r.root; ROOT_NAME = r.name;
       var left = document.querySelector('.fm-left');
@@ -156,6 +160,12 @@
         alias: '打开 目录 资源管理器 文件夹 explorer',
         run: function () { call('openDataDir'); }
       });
+      W.STATIC_CMDS.push({
+        id: 'native-widget', group: '视图', label: '显示 / 收起悬浮待办条', keys: '',
+        desc: '桌面上常驻的小条：一眼看到今天待办，点一下就完成',
+        alias: '悬浮 便签 挂件 桌面 小窗 widget dock',
+        run: function () { call('widget:state', 'toggle'); }
+      });
     }
 
     N.onEvent(function (name, payload) {
@@ -168,6 +178,7 @@
         var b = document.getElementById('natBadge');
         if (b) b.title = '数据目录：' + p + '\n点击在资源管理器中打开。';
         window.__wb.bootFromDisk(false);
+        window.__wbPush && window.__wbPush();
       }
     });
   });
