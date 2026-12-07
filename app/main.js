@@ -20,6 +20,7 @@ let CFG_PATH = '';
 let ROOT = '';
 let saveTimer = null;
 let widgetSaveTimer = null;
+let peekActive = false;   // 「看一眼」模式：热键调出后为 true，失焦或再按热键沉下去
 
 function today() {
   const d = new Date();
@@ -38,10 +39,12 @@ function defaultCfg() {
     bounds: null,
     widgetBounds: null,
     widgetOn: true,
+    widgetOnTop: false,
     alwaysOnTop: false,
     openAtLogin: false,
     hotkey: 'Alt+N',
     quickHotkey: 'Alt+Shift+N',
+    topHotkey: 'Alt+T',
     trayHintShown: false,
     lastNotify: ''
   };
@@ -139,10 +142,11 @@ function createWindow() {
   win.on('close', function (e) {
     if (!isQuitting) {
       e.preventDefault();
-      win.hide();
+      /* 点 × 只最小化到任务栏，不隐藏、不退出；真正退出走托盘菜单“退出 MemoDesk” */
+      win.minimize();
       if (!cfg.trayHintShown) {
         cfg.trayHintShown = true; writeCfg();
-        try { tray.displayBalloon({ title: 'MemoDesk 仍在运行', content: '已收进托盘。按 ' + cfg.hotkey + ' 随时唤出，托盘右键可退出。' }); } catch (err) {}
+        try { tray.displayBalloon({ title: 'MemoDesk 仍在运行', content: '已最小化到任务栏。按 ' + cfg.hotkey + ' 随时唤出，托盘右键可退出。' }); } catch (err) {}
       }
     }
   });
@@ -174,6 +178,21 @@ function saveWidgetBounds() {
   clearTimeout(widgetSaveTimer);
   widgetSaveTimer = setTimeout(writeCfg, 400);
 }
+/* 应用悬浮条置顶开关：置顶用普通级别，不再盖住全屏视频与演示 */
+function applyWidgetTop() {
+  if (!widget) return;
+  try {
+    if (cfg.widgetOnTop) widget.setAlwaysOnTop(true);
+    else widget.setAlwaysOnTop(false);
+  } catch (e) { console.error('widget top', e); }
+}
+function setWidgetTop(on) {
+  cfg.widgetOnTop = !!on;
+  writeCfg();
+  applyWidgetTop();
+  rebuildTray();
+  if (widget && widget.webContents) widget.webContents.send('wb:event', 'widget-top', { on: cfg.widgetOnTop });
+}
 function createWidget() {
   const b = cfg.widgetBounds && cfg.widgetBounds.width >= 200 ? cfg.widgetBounds : null;
   widget = new BrowserWindow({
@@ -190,7 +209,8 @@ function createWidget() {
     frame: false,
     transparent: true,
     resizable: true,
-    alwaysOnTop: true,
+    minimizable: false,
+    alwaysOnTop: !!cfg.widgetOnTop,
     skipTaskbar: true,
     show: false,
     backgroundColor: '#00000000',
@@ -202,14 +222,33 @@ function createWidget() {
       spellcheck: false
     }
   });
-  widget.setAlwaysOnTop(true, 'screen-saver');
+  applyWidgetTop();
   widget.loadFile(path.join(__dirname, 'widget.html'));
   widget.on('move', saveWidgetBounds);
   widget.on('resize', saveWidgetBounds);
   widget.on('close', function (e) {
     if (!isQuitting) { e.preventDefault(); widget.hide(); }
   });
+  /* 显示桌面（Win+D）等系统动作会把悬浮条最小化或隐藏：
+   * 只要用户没有主动关掉它（widgetOn 为 true），就立刻恢复到原位 */
+  widget.on('minimize', function () { keepWidgetShown(); });
+  widget.on('hide', function () { keepWidgetShown(); });
+  /* 「看一眼」模式：点了别的窗口（失去焦点）就自动沉下去 */
+  widget.on('blur', function () { if (peekActive && !cfg.widgetOnTop) sinkWidget(); });
   widget.on('closed', function () { widget = null; });
+}
+
+/* 让悬浮条始终留在桌面上：用户点 × 或托盘取消勾选后，widgetOn 为 false，不再恢复 */
+function keepWidgetShown() {
+  if (isQuitting || !cfg.widgetOn) return;
+  setTimeout(function () {
+    if (!widget || widget.isDestroyed() || isQuitting || !cfg.widgetOn) return;
+    try {
+      if (widget.isMinimized()) widget.restore();
+      if (!widget.isVisible()) widget.showInactive();
+      if (!peekActive) applyWidgetTop();
+    } catch (e) { console.error('keep widget', e); }
+  }, 120);
 }
 
 function showWidget() {
@@ -224,10 +263,14 @@ function rebuildTray() {
   const menu = Menu.buildFromTemplate([
     { label: '显示 / 隐藏  ' + cfg.hotkey, click: toggleWindow },
     { label: '快速记一笔  ' + cfg.quickHotkey, click: quickAdd },
+    { label: '调出 / 收起悬浮条  ' + cfg.topHotkey, click: toggleWidgetPeek },
     { label: '显示悬浮待办条', type: 'checkbox', checked: !!cfg.widgetOn, click: function (item) {
         cfg.widgetOn = item.checked; writeCfg();
-        if (!item.checked) { if (widget) widget.hide(); }
+        if (!item.checked) { if (widget) widget.hide(); }  // 标志已先置 false，不会被自动恢复
         else showWidget();
+      } },
+    { label: '悬浮待办条常驻置顶', type: 'checkbox', checked: !!cfg.widgetOnTop, click: function (item) {
+        setWidgetTop(item.checked);
       } },
     { label: '打开数据目录', click: function () { shell.openPath(ROOT); } },
     { label: '切换数据目录…', click: function () { pickDir(true); } },
@@ -312,9 +355,10 @@ const HANDLERS = {
   },
   /* 供自动验收读取真实的 OS 级状态，不参与业务逻辑 */
   hotkeys: function () {
-    return { ok: true, accelerators: [cfg.hotkey, cfg.quickHotkey],
+    return { ok: true, accelerators: [cfg.hotkey, cfg.quickHotkey, cfg.topHotkey],
              main: globalShortcut.isRegistered(cfg.hotkey),
-             quick: globalShortcut.isRegistered(cfg.quickHotkey) };
+             quick: globalShortcut.isRegistered(cfg.quickHotkey),
+             top: globalShortcut.isRegistered(cfg.topHotkey) };
   },
   appState: function () {
     return { ok: true, tray: !!tray, visible: !!(win && win.isVisible()),
@@ -404,11 +448,19 @@ const HANDLERS = {
   },
   'widget:state': function (action) {
     if (!widget) return { ok: false, error: '悬浮条未创建' };
-    if (action === 'hide') { widget.hide(); }
-    else if (action === 'show') { showWidget(); }
-    else if (action === 'toggle') { widget.isVisible() ? widget.hide() : showWidget(); }
-    if (action === 'hide') { cfg.widgetOn = false; writeCfg(); rebuildTray(); }
+    /* 先改标志再隐藏：用户主动关闭时，keepWidgetShown 看到 widgetOn=false 就不会把它拉回来 */
+    if (action === 'hide' || (action === 'toggle' && widget.isVisible())) {
+      cfg.widgetOn = false; writeCfg(); rebuildTray();
+      widget.hide();
+    } else if (action === 'show' || action === 'toggle') { showWidget(); }
     return { ok: true, visible: !!(widget && widget.isVisible()) };
+  },
+  /* 悬浮条置顶开关：action 为 'get' / 'toggle' / 'on' / 'off' */
+  'widget:top': function (action) {
+    if (action === 'toggle') setWidgetTop(!cfg.widgetOnTop);
+    else if (action === 'on') setWidgetTop(true);
+    else if (action === 'off') setWidgetTop(false);
+    return { ok: true, onTop: !!cfg.widgetOnTop };
   },
   'widget:move': function (dx, dy) {
     if (!widget) return { ok: false };
@@ -430,11 +482,38 @@ function registerIPC() {
   });
 }
 
+/* 全局热键：调出悬浮条看一眼，再按一次或点别的窗口就沉下去。
+ * - 沉下去 = 取消置顶 + 压到所有窗口最底层，但仍留在桌面上（Win+D 后可见）。
+ * - 若用户开了「常驻置顶」（widgetOnTop），热键只负责聚焦，不会把它沉下去。 */
+function sinkWidget() {
+  if (!widget || widget.isDestroyed()) return;
+  peekActive = false;
+  try {
+    widget.setAlwaysOnTop(false);
+    widget.moveBottom();
+  } catch (e) { console.error('sink widget', e); }
+}
+function peekWidget() {
+  if (!widget || widget.isDestroyed()) return;
+  if (!cfg.widgetOn) { cfg.widgetOn = true; writeCfg(); rebuildTray(); }
+  if (!widget.isVisible()) widget.show();
+  peekActive = true;
+  widget.setAlwaysOnTop(true);
+  widget.moveTop();
+  widget.focus();
+}
+function toggleWidgetPeek() {
+  if (!widget || widget.isDestroyed()) return;
+  const showing = widget.isVisible() && peekActive;
+  if (showing) { if (!cfg.widgetOnTop) sinkWidget(); else { peekActive = false; } }
+  else peekWidget();
+}
 function registerHotkeys() {
   globalShortcut.unregisterAll();
   let ok = true;
   try { ok = globalShortcut.register(cfg.hotkey, toggleWindow) && ok; } catch (e) { ok = false; }
   try { ok = globalShortcut.register(cfg.quickHotkey, quickAdd) && ok; } catch (e) { ok = false; }
+  try { ok = globalShortcut.register(cfg.topHotkey, toggleWidgetPeek) && ok; } catch (e) { ok = false; }
   if (!ok) console.warn('全局热键注册失败，可用托盘菜单代替');
 }
 
