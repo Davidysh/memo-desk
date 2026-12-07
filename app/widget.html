@@ -58,6 +58,10 @@ body{
 .it:hover{background:rgba(61,90,128,.07)}
 .it:active{background:rgba(61,90,128,.13)}
 .dot{width:7px;height:7px;border-radius:50%;flex:none}
+/* 完成圆圈：只有点它才标记完成，点条目其余部分是查看详情 */
+.ck{flex:none;width:15px;height:15px;border-radius:50%;border:1.5px solid var(--muted);box-sizing:border-box;position:relative}
+.ck:hover{border-color:var(--indigo);background:rgba(61,90,128,.12)}
+.ck:hover::after{content:"";position:absolute;left:3.5px;top:1px;width:4px;height:7px;border:solid var(--indigo);border-width:0 1.5px 1.5px 0;transform:rotate(45deg)}
 .mt{flex:none;font:10px/1.4 Consolas,monospace;color:var(--muted);white-space:nowrap}
 .mt.over{color:var(--p0);font-weight:600}
 .grp{
@@ -155,8 +159,9 @@ function itemHtml(t){
   var tip=t.title+(t.due?'  · 截止 '+t.due:'')+(t.up?'  · 临近截止已自动升级':'');
   var meta=t.left==null?'':(t.left<0?'逾期'+(-t.left)+'天':(t.left===0?'今天':t.left+'天'));
   return '<div class="it p'+pv+'" data-id="'+esc(t.id)+'">'
+    +'<span class="ck" role="checkbox" aria-checked="false" title="标记完成"></span>'
     +'<span class="pb d'+pv+'">P'+pv+(t.up?'↑':'')+'</span>'
-    +'<span class="tt'+(t.over?' over':'')+'" title="'+esc(tip)+'">'+esc(t.title)+'</span>'
+    +'<span class="tt'+(t.over?' over':'')+'" title="'+esc(tip)+'  · 点击查看详情">'+esc(t.title)+'</span>'
     +(meta?'<span class="mt'+(t.left<0?' over':'')+'">'+meta+'</span>':'')
     +'</div>';
 }
@@ -205,7 +210,7 @@ if(N&&N.onEvent){
 }
 if(N&&N.invoke){N.invoke('widget:top','get').then(function(r){if(r&&r.ok)showTop(r.onTop)})}
 
-/* 点条目 = 标完成；点「收集箱」= 打开主窗 */
+/* 点圆圈 = 标完成；点条目 = 打开详情；点「收集箱」= 打开主窗 */
 $('list').addEventListener('keydown',function(e){
   if(e.key!=='Enter'&&e.key!==' ')return;
   var g=e.target.closest&&e.target.closest('.grp');
@@ -221,8 +226,14 @@ $('list').addEventListener('click',function(e){
     return;
   }
   var id=it.dataset.id;
-  it.classList.add('gone');
-  setTimeout(function(){N.invoke('widget:act','done',id)},150);
+  if(e.target.closest('.ck')){
+    /* 点圆圈：标记完成 */
+    it.classList.add('gone');
+    setTimeout(function(){N.invoke('widget:act','done',id)},150);
+    return;
+  }
+  /* 点条目其余部分：在主窗口打开该任务的详情与备注 */
+  N.invoke('widget:act','open',id);
 });
 
 /* 输入行：回车 / 按钮都记一笔（自动归入收集箱） */

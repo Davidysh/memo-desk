@@ -443,7 +443,12 @@ const HANDLERS = {
     else if (act === 'open') code = 'window.__wbAct && window.__wbAct("open",' + JSON.stringify(String(arg)) + ')';
     else if (act === 'add') code = 'window.__wbAct && window.__wbAct("add",' + JSON.stringify(String(arg)) + ')';
     else return { ok: false, error: '未知操作：' + act };
-    try { win.webContents.executeJavaScript(code, true); showWindow(); return { ok: true }; }
+    try {
+      win.webContents.executeJavaScript(code, true);
+      /* 只有“打开详情”才把主窗口调出来；标记完成、速记都在后台完成，不打断当前操作 */
+      if (act === 'open') showWindow();
+      return { ok: true };
+    }
     catch (e) { return { ok: false, error: e.message }; }
   },
   'widget:state': function (action) {
@@ -490,6 +495,8 @@ function sinkWidget() {
   peekActive = false;
   try {
     widget.setAlwaysOnTop(false);
+    /* 前台窗口不能直接被送到最底层：先放弃焦点，再沉底 */
+    widget.blur();
     widget.moveBottom();
   } catch (e) { console.error('sink widget', e); }
 }
