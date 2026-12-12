@@ -82,6 +82,8 @@ body{
 .it.p2{box-shadow:inset 3px 0 0 var(--p2)} .it.p3{box-shadow:inset 3px 0 0 var(--p3)}
 .tt{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .tt.over{color:var(--verm)}
+.tt .par{color:var(--muted);font-size:11px}
+.tt .sb{margin-left:6px;font:10px Consolas,monospace;color:var(--indigo)}
 .empty{color:var(--muted);padding:10px 8px;text-align:center}
 /* 完成动效 */
 .it.gone{animation:pop .28s ease forwards}
@@ -158,10 +160,12 @@ function itemHtml(t){
   var pv=(t.p===0||t.p===1||t.p===2||t.p===3)?t.p:2;
   var tip=t.title+(t.due?'  · 截止 '+t.due:'')+(t.up?'  · 临近截止已自动升级':'');
   var meta=t.left==null?'':(t.left<0?'逾期'+(-t.left)+'天':(t.left===0?'今天':t.left+'天'));
+  var pre=t.par?'<span class="par">'+esc(t.par.length>6?t.par.slice(0,6)+'…':t.par)+' › </span>':'';
+  var sub=t.sub?'<span class="sb">'+esc(t.sub)+'</span>':'';
   return '<div class="it p'+pv+'" data-id="'+esc(t.id)+'">'
     +'<span class="ck" role="checkbox" aria-checked="false" title="标记完成"></span>'
     +'<span class="pb d'+pv+'">P'+pv+(t.up?'↑':'')+'</span>'
-    +'<span class="tt'+(t.over?' over':'')+'" title="'+esc(tip)+'  · 点击查看详情">'+esc(t.title)+'</span>'
+    +'<span class="tt'+(t.over?' over':'')+'" title="'+esc(tip)+'  · 点击查看详情">'+pre+(t.rep?'↻ ':'')+esc(t.title)+sub+'</span>'
     +(meta?'<span class="mt'+(t.left<0?' over':'')+'">'+meta+'</span>':'')
     +'</div>';
 }

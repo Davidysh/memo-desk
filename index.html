@@ -136,6 +136,28 @@ h1{font-family:var(--serif);font-size:22px;font-weight:400;margin:0;letter-spaci
 #closeDoc{font-size:12px;color:var(--muted);white-space:nowrap}
 #closeDoc:hover{color:var(--ink)}
 .doc-meta{font-family:var(--mono);font-size:11px;color:var(--muted);line-height:1.75;padding:10px 0;border-bottom:1px solid var(--rule);white-space:pre-wrap}
+.sub-box{padding:8px 0 10px;border-bottom:1px dotted var(--rule);font-family:var(--mono);font-size:11px;color:var(--muted)}
+.sub-head{display:flex;align-items:center;gap:9px}
+.sub-lbl{color:var(--ink);font-weight:600;letter-spacing:.08em}
+.sub-prog{color:var(--indigo);min-width:30px}
+.sub-bar{flex:1;max-width:160px;height:4px;background:var(--rule);border-radius:2px;overflow:hidden}
+.sub-bar i{display:block;height:100%;width:0;background:var(--indigo);transition:width .2s}
+.sub-parent{margin-top:6px}
+.sub-parent a{color:var(--indigo);cursor:pointer;text-decoration:underline}
+.sub-list{list-style:none;margin:6px 0 0;padding:0}
+.sub-item{display:grid;grid-template-columns:14px minmax(0,1fr) auto auto auto;gap:8px;align-items:center;padding:5px 0;border-bottom:1px dashed var(--rule)}
+.sub-item .st{font-family:var(--serif);font-size:14px;color:var(--ink);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;cursor:pointer}
+.sub-item.done .st{text-decoration:line-through;color:var(--muted)}
+.sub-item .sw{color:var(--muted);white-space:nowrap}
+.sub-item .sw.overdue{color:var(--verm)}
+.sub-item input[type=date]{font:inherit;color:var(--ink);background:transparent;border:1px solid var(--rule);padding:0 3px;width:112px}
+.sub-item .sx{border:none;background:transparent;color:var(--muted);cursor:pointer;font:inherit;padding:0 4px}
+.sub-item .sx:hover{color:var(--verm)}
+.sub-add{display:flex;gap:6px;margin-top:8px}
+.sub-add input{flex:1;min-width:0;font:12px var(--sans);color:var(--ink);background:transparent;border:1px solid var(--rule);padding:4px 7px}
+.task .sbadge{font-family:var(--mono);font-size:11px;color:var(--indigo);margin-left:8px;white-space:nowrap}
+.task .spar{font-family:var(--sans);font-size:12px;color:var(--muted);margin-right:6px}
+.task.is-sub{padding-left:18px}
 .rp-loop{font-family:var(--mono);font-size:13px;font-weight:700;color:var(--indigo);margin-right:7px}
 .task .when.overdue{color:var(--verm)}
 .due-bar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:8px 0;border-bottom:1px dotted var(--rule);font-family:var(--mono);font-size:11px;color:var(--muted)}
@@ -382,6 +404,19 @@ h1{font-family:var(--serif);font-size:22px;font-weight:400;margin:0;letter-spaci
             <button id="rpCancel">取消</button>
           </div>
         </div>
+        <div class="sub-box" id="subBox">
+          <div class="sub-head">
+            <span class="sub-lbl" id="subLbl">拆解</span>
+            <span class="sub-prog" id="subProg"></span>
+            <span class="sub-bar"><i id="subFill"></i></span>
+          </div>
+          <div class="sub-parent" id="subParent" hidden></div>
+          <ul class="sub-list" id="subList"></ul>
+          <div class="sub-add" id="subAdd">
+            <input id="subInput" autocomplete="off" placeholder="加一个子任务，回车。可写 每周五 / 明天 / 本周 / !P1">
+            <button class="tbtn" id="subGo">添加</button>
+          </div>
+        </div>
         <textarea id="docNote" spellcheck="false" placeholder="## 需求背景&#10;&#10;## 工作重点&#10;&#10;## 验收标准&#10;"></textarea>
         <div class="doc-foot">
           <span id="saveState">内容只存在这台机器上</span>
@@ -618,6 +653,8 @@ function migrate(t){
   if(!t.start)t.start=parseDate(t.created)?String(t.created).slice(0,10):todayStr();
   if(!t.due&&!t.repeat&&t.scope!=='none')t.due=scopeDue(t.scope,parseDate(t.start)||undefined);
   if(typeof t.repeat!=='string')t.repeat='';
+  if(typeof t.parent!=='string')t.parent='';
+  if(typeof t.closedBy!=='string')t.closedBy='';
   if(typeof t.occurrences!=='number')t.occurrences=0;
   if(!t.lastCompleted)t.lastCompleted='';
   if(!Array.isArray(t.tags))t.tags=[];
@@ -695,6 +732,8 @@ function buildMd(t){
   if(t.repeat)L.push('repeat: '+t.repeat);
   if(t.occurrences)L.push('occurrences: '+t.occurrences);
   if(t.lastCompleted)L.push('lastCompleted: '+t.lastCompleted);
+  if(t.parent)L.push('parent: '+t.parent);
+  if(t.closedBy)L.push('closedBy: '+t.closedBy);
   L.push('---','');
   return L.join('\n');
 }
@@ -716,7 +755,7 @@ function parseMd(txt,filename){
   return {id:fm.id||uid(),title:fm.title||String(filename||'').replace(/\.md$/i,'')||'未命名',
     p:p,order:order,scope:scope,start:start,due:due,status:status,tags:tags,
     repeat:repeat,occurrences:Number(fm.occurrences)||0,lastCompleted:fm.lastCompleted||'',
-    created:created,changed:fm.priorityChangedAt||'',note:s.body,path:''};
+    parent:fm.parent||'',closedBy:fm.closedBy||'',created:created,changed:fm.priorityChangedAt||'',note:s.body,path:''};
 }
 function isItemLine(l){return /^- \[ \]\s+/.test(l)}
 function parseInbox(txt){
@@ -791,7 +830,7 @@ function sameTask(a,b){
     &&a.due===b.due&&(a.start||'')===(b.start||'')&&a.status===b.status&&a.path===b.path&&a.note===b.note
     &&a.created===b.created&&a.changed===b.changed&&(a.tags||[]).join(',')===(b.tags||[]).join(',')
     &&(a.repeat||'')===(b.repeat||'')&&(a.occurrences||0)===(b.occurrences||0)
-    &&(a.lastCompleted||'')===(b.lastCompleted||'');
+    &&(a.lastCompleted||'')===(b.lastCompleted||'')&&(a.parent||'')===(b.parent||'')&&(a.closedBy||'')===(b.closedBy||'');
 }
 async function syncTo(base,target,opts){
   opts=opts||{};
@@ -985,6 +1024,49 @@ async function redo(){
 
 /* ---------- 投影 ---------- */
 function find(id){for(var i=0;i<state.tasks.length;i++)if(state.tasks[i].id===id)return state.tasks[i];return null}
+
+/* ---------- 任务拆解（子任务） ----------
+   子任务就是带 parent 字段的普通任务文件：截止日、重复、优先级、撤销都直接复用。
+   规则：只有一层；全部子任务完成 → 父任务自动完成；勾父任务 → 子任务一并完成（记 closedBy，
+   取消父任务完成时只还原这批）；每周重复的子任务逐期完成，做完最后一期才算完成。
+   没有自己日期的子任务只在父任务详情里出现；有日期的才作为独立条目进入视图与悬浮条。 */
+function isDone(t){return t.status==='done'}
+function childrenOf(id){
+  return state.tasks.filter(function(x){return x.parent===id&&x.status!=='archived'})
+    .sort(function(a,b){return a.order-b.order});
+}
+function hiddenByParent(t){var p=t.parent?find(t.parent):null;return !!p&&p.status==='archived'}
+function foldedSub(t){return !!t.parent&&!!find(t.parent)&&!t.due&&!t.repeat}
+function subProgress(t){
+  var kids=childrenOf(t.id);
+  return {total:kids.length,done:kids.filter(isDone).length};
+}
+/* 子任务状态变化后调用（必须在 commit 的 mutator 里）：按子任务整体状态推父任务 */
+function syncParent(pid){
+  if(!pid)return;
+  var p=find(pid);if(!p||p.status==='archived')return;
+  var kids=childrenOf(pid);if(!kids.length)return;
+  var all=kids.every(isDone);
+  if(all&&p.status!=='done')p.status='done';
+  else if(!all&&p.status==='done')p.status='todo';
+}
+/* 父任务完成：把还没完成的子任务一并收掉，并记下是谁收的 */
+function closeKids(pid){
+  childrenOf(pid).forEach(function(k){if(k.status!=='done'){k.status='done';k.closedBy=pid}});
+}
+/* 取消父任务完成：只还原“被父任务收掉”的那批，自己做完的保持完成 */
+function reopenKids(pid){
+  childrenOf(pid).forEach(function(k){if(k.closedBy===pid){k.status='todo';k.closedBy=''}});
+}
+/* 每周 / 每月重复的子任务第一次到期：落在今天或之后的第一个匹配日 */
+function firstDueOf(rs){
+  var r=parseRepeat(rs),today=parseDate(todayStr());
+  if(r&&r.interval===1&&((r.freq==='weekly'&&r.by.length)||(r.freq==='monthly'&&r.by.length))){
+    var d=nextDue({freq:r.freq,interval:1,by:r.by,until:''},addDays(today,-1));
+    if(d)return fmt(d);
+  }
+  return fmt(today);
+}
 function inView(t){
   /* 重复任务由「下次到期」决定落在哪个视图，而不是 scope 标签；
      逾期永远可见，否则错过一期就再也找不到它了。 */
@@ -1019,6 +1101,8 @@ function visible(){
   return state.tasks.filter(function(t){
     if(state.showArchived)return t.status==='archived'&&matchQ(t,q);
     if(t.status==='archived')return false;
+    if(hiddenByParent(t))return false;   /* 父任务进了归档，子任务一并隐藏 */
+    if(!q&&foldedSub(t))return false;    /* 没有自己日期的子任务只在父任务详情里出现 */
     return inView(t)&&matchQ(t,q);
   }).sort(function(a,b){
     var ad=a.status==='done',bd=b.status==='done';
@@ -1041,6 +1125,9 @@ function whenText(t){
   return SCOPE[t.scope]||'';
 }
 function ensureSelection(){
+  /* 从详情页点进的子任务可能不在当前列表里，选中状态要保留 */
+  var cur=state.docOpen?find(state.selected):null;
+  if(cur&&cur.parent&&cur.status!=='archived')return;
   var list=visible();
   if(!list.length){state.selected=null;return}
   if(!state.docOpen)return;
@@ -1159,11 +1246,14 @@ function renderTasks(){
     list.forEach(function(t,i){
       var info=dueInfo(t),over=!!(info&&info.diff<0&&t.status!=='done'&&t.status!=='archived');
       var loop=isRecurring(t)?'<span class="rp-loop" title="'+esc(repeatLabel(parseRepeat(t.repeat)))+'">↻</span>':'';
-      html+='<li class="task'+(t.status==='done'?' done':'')+(t.status==='archived'?' archived':'')
+      var par=t.parent?find(t.parent):null,sp=subProgress(t);
+      var spar=par?'<span class="spar" title="属于：'+esc(par.title)+'">'+esc(par.title.length>8?par.title.slice(0,8)+'…':par.title)+' ›</span>':'';
+      var sbadge=(!t.parent&&sp.total)?'<span class="sbadge" title="子任务完成进度">'+sp.done+'/'+sp.total+'</span>':'';
+      html+='<li class="task'+(t.status==='done'?' done':'')+(t.status==='archived'?' archived':'')+(par?' is-sub':'')
         +(state.selected===t.id&&state.docOpen?' is-selected':'')+'" data-id="'+esc(t.id)+'" data-p="'+effP(t)+'" draggable="true">'
         +'<button class="chk" aria-checked="'+(t.status==='done'?'true':'false')+'" aria-label="'+(t.status==='done'?'标记为未完成':'标记为完成')+'" data-act="check"></button>'
         +'<span class="tno">'+String(i+1).padStart(2,'0')+'</span>'
-        +'<span class="title" title="'+esc(t.title)+'">'+loop+esc(t.title)+'</span>'
+        +'<span class="title" title="'+esc(t.title)+'">'+spar+loop+esc(t.title)+sbadge+'</span>'
         +'<span class="prio"'+(effP(t)!==t.p?' title="基础 '+PRIO[t.p]+'，因临近截止自动升级"':'')+'>'+PRIO[effP(t)]+(effP(t)!==t.p?'↑':'')+'</span>'
         +'<span class="when'+(over?' overdue':'')+'">'+esc(whenText(t))+'</span></li>';
     });
@@ -1208,6 +1298,37 @@ function renderDueBar(t){
   if(e!==t.p){txt+=' · 基础 '+PRIO[t.p]+' → 当前 '+PRIO[e];st.classList.add(e===0?'hot':'up')}
   st.textContent=txt;
 }
+function subWhen(k){
+  var i=dueInfo(k);
+  if(k.repeat)return '↻ '+repeatLabel(parseRepeat(k.repeat))+(k.due?' · 下次 '+k.due.slice(5,10):'');
+  if(!i)return '';
+  if(i.diff<0&&!isDone(k))return '逾期 '+(-i.diff)+' 天';
+  return i.diff===0?'今天':k.due.slice(5,10);
+}
+/* 详情页的拆解区：父任务显示子任务清单与进度；子任务显示所属父任务 */
+function renderSubs(t){
+  var isSub=!!t.parent,par=isSub?find(t.parent):null;
+  var kids=isSub?[]:childrenOf(t.id),sp=subProgress(t);
+  $('subLbl').textContent=isSub?'所属':'拆解';
+  $('subProg').textContent=(!isSub&&sp.total)?sp.done+' / '+sp.total:'';
+  $('subFill').style.width=(sp.total?Math.round(sp.done/sp.total*100):0)+'%';
+  $('subBox').classList.toggle('is-sub',isSub);
+  $('subBox').querySelector('.sub-bar').style.display=(!isSub&&sp.total)?'':'none';
+  var pe=$('subParent');
+  pe.hidden=!isSub;
+  if(isSub)pe.innerHTML=par?'子任务，属于 <a data-go="'+esc(par.id)+'">'+esc(par.title)+'</a>'
+    +'　<button class="tbtn" data-detach="1">移出为独立任务</button>':'所属的父任务已不存在';
+  $('subAdd').hidden=isSub;
+  $('subList').innerHTML=kids.map(function(k){
+    var w=subWhen(k),over=!!(dueInfo(k)&&dueInfo(k).diff<0&&!isDone(k));
+    return '<li class="sub-item'+(isDone(k)?' done':'')+'" data-sub="'+esc(k.id)+'">'
+      +'<button class="chk" aria-checked="'+(isDone(k)?'true':'false')+'" aria-label="完成子任务" data-sact="check"></button>'
+      +'<span class="st" title="'+esc(k.title)+'" data-sact="open">'+esc(k.title)+'</span>'
+      +'<span class="sw'+(over?' overdue':'')+'">'+esc(w)+'</span>'
+      +(k.repeat?'<span></span>':'<input type="date" value="'+esc((k.due||'').slice(0,10))+'" data-sact="due" title="给这个子任务设日期；有日期的子任务会单独出现在视图和悬浮条里">')
+      +'<button class="sx" data-sact="del" title="删除（移入归档）">✕</button></li>';
+  }).join('');
+}
 function renderDoc(){
   var t=state.docOpen?find(state.selected):null;
   if(!t){$('docContent').hidden=true;$('docEmpty').hidden=false;return}
@@ -1223,6 +1344,7 @@ function renderDoc(){
     +'\npath: '+(t.path||'(未连接目录)')+'\n---';
   renderDueBar(t);
   renderRepeatBar(t);
+  renderSubs(t);
   if(state.docFor!==t.id){
     $('docNote').value=t.note||'';state.docFor=t.id;
     $('repeatEditBox').hidden=true;
@@ -1311,10 +1433,21 @@ function setDue(id,val){
 function toggleDone(id){
   var t=find(id);if(!t)return;
   if(t.status==='done'){
-    commit('取消完成',function(){var x=find(id);if(x)x.status='todo'});return;
+    commit('取消完成',function(){
+      var x=find(id);if(!x)return;
+      x.status='todo';x.closedBy='';
+      reopenKids(id);          /* 父任务取消完成：还原被它收掉的子任务 */
+      syncParent(x.parent);    /* 子任务取消完成：父任务退回未完成 */
+    });return;
   }
   if(!isRecurring(t)){
-    commit('标记完成',function(){var x=find(id);if(x)x.status='done'});return;
+    var n=childrenOf(id).filter(function(k){return !isDone(k)}).length;
+    commit(n?'标记完成（连同 '+n+' 个子任务）':'标记完成',function(){
+      var x=find(id);if(!x)return;
+      x.status='done';x.closedBy='';
+      closeKids(id);           /* 父任务完成：未完成的子任务一并完成 */
+      syncParent(x.parent);    /* 最后一个子任务完成：父任务自动完成 */
+    });return;
   }
   /* 重复任务：本期完成 → 只把游标推到下一期，正文与文件路径都不变 */
   var r0=parseRepeat(t.repeat),from0=parseDate(t.due)||parseDate(todayStr());
@@ -1326,7 +1459,49 @@ function toggleDone(id){
     var next=r?nextDue(r,from):null;
     x.occurrences=(x.occurrences||0)+1;x.lastCompleted=todayStr();
     if(next){x.due=joinDue(next,x.due);x.status='todo'}
-    else{x.repeat='';x.status='done'}   // 已过 UNTIL：最后一期按普通任务收尾
+    else{x.repeat='';x.status='done';x.closedBy='';closeKids(id);syncParent(x.parent)}   // 已过 UNTIL：最后一期按普通任务收尾
+  });
+}
+/* 在父任务下加子任务：一行文字，沿用记一笔的语法（!P1、#标签、明天、每周五…）。
+   每周 / 每月重复的子任务默认截止到父任务的截止日，否则永远做不完，父任务也就无法自动完成。 */
+function addSubtask(pid,raw){
+  var p=find(pid);raw=String(raw||'').trim();
+  if(!p||!raw)return;
+  if(p.parent){toast('子任务下面不再拆分，只支持一层');return}
+  var o=parseLine(raw);
+  if(!o.title){toast('还缺个名字，解析完只剩标记了');return}
+  var hasOwnDate=!!o.due||!!o.repeat||/本周|这周|本月|这个月|今天|明天/.test(raw);
+  commit('添加子任务',function(){
+    var par=find(pid);if(!par)return;
+    var rep=o.repeat||'',due=o.due||'';
+    if(rep){
+      var r=parseRepeat(rep);
+      if(r&&!r.until&&par.due&&!par.repeat){r.until=par.due.slice(0,10);rep=repeatToStr(r)}
+      due=due&&o.due!==todayStr()?due:firstDueOf(rep);
+    }else if(hasOwnDate&&!due&&o.scope!=='none'){due=scopeDue(o.scope)}
+    var t={id:uid(),title:o.title,p:o.p,order:nextOrder(),scope:rep?'day':(hasOwnDate?o.scope:par.scope),
+      start:todayStr(),due:due,tags:o.tags,repeat:rep,occurrences:0,lastCompleted:'',
+      parent:pid,closedBy:'',status:'todo',created:todayStr(),changed:'',note:'',path:''};
+    state.tasks.push(t);
+    if(par.status==='done'){par.status='todo';par.closedBy=''}   /* 已完成的任务又加了新子任务：重新打开 */
+  });
+}
+function setSubDue(id,val){
+  var t=find(id);if(!t||!t.parent)return;
+  val=String(val||'').trim();
+  if(val&&!/^\d{4}-\d{2}-\d{2}$/.test(val)){toast('日期格式应为 2026-12-31');return}
+  if((t.due||'').slice(0,10)===val)return;
+  commit(val?'设置子任务日期':'清除子任务日期',function(){
+    var x=find(id);if(!x)return;
+    x.due=val?joinDue(parseDate(val),x.due):'';
+    if(val)x.scope=bucketOf(x);
+  });
+}
+function detachSub(id){
+  var t=find(id);if(!t||!t.parent)return;
+  commit('移出为独立任务',function(){
+    var x=find(id);if(!x)return;
+    var pid=x.parent;x.parent='';x.closedBy='';syncParent(pid);
   });
 }
 function setRepeat(id,str){
@@ -1356,6 +1531,8 @@ function setStatus(id,s){
     var t=find(id);if(!t)return;
     t.status=s;
     if(t.path)t.path=(s==='archived'?'archive':'tasks')+'/'+t.path.slice(t.path.indexOf('/')+1);
+    /* 删掉最后一个未完成的子任务，父任务就该完成；恢复子任务则父任务重新打开 */
+    if(t.parent)syncParent(t.parent);
   });
 }
 function reorder(id,finalIdx){
@@ -1409,6 +1586,35 @@ $('inboxList').addEventListener('contextmenu',function(e){
   var li=e.target.closest('.inbox-row');if(!li)return;
   e.preventDefault();state.inboxSel=li.dataset.inbox;renderInbox();openMenu(e.clientX,e.clientY,li.dataset.inbox,'inbox');
 });
+/* ---------- 子任务区事件 ---------- */
+function openTask(id){
+  var t=find(id);if(!t)return;
+  state.selected=id;state.docOpen=true;state.docFor=null;state.inboxSel=null;state.showArchived=false;render();
+}
+function submitSub(){
+  var el=$('subInput'),pid=state.selected;
+  if(!pid||!el.value.trim())return;
+  var v=el.value;el.value='';addSubtask(pid,v);el.focus();
+}
+$('subInput').addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();submitSub()}});
+$('subGo').addEventListener('click',submitSub);
+$('subParent').addEventListener('click',function(e){
+  var a=e.target.closest('[data-go]');
+  if(a){openTask(a.dataset.go);return}
+  if(e.target.closest('[data-detach]')&&state.selected)detachSub(state.selected);
+});
+$('subList').addEventListener('click',function(e){
+  var li=e.target.closest('.sub-item');if(!li)return;
+  var id=li.dataset.sub,a=e.target.closest('[data-sact]');if(!a)return;
+  var act=a.dataset.sact;
+  if(act==='check')toggleDone(id);
+  else if(act==='open')openTask(id);
+  else if(act==='del')setStatus(id,'archived');
+});
+$('subList').addEventListener('change',function(e){
+  var li=e.target.closest('.sub-item');
+  if(li&&e.target.dataset.sact==='due')setSubDue(li.dataset.sub,e.target.value);
+});
 $('taskList').addEventListener('click',function(e){
   var li=e.target.closest('.task');if(!li)return;
   if(e.target.closest('.chk')){toggleDone(li.dataset.id);return}
@@ -1435,6 +1641,8 @@ function openMenu(x,y,id,kind){
       +'<button data-m="rp-skip">跳过本期</button><button data-m="rp-catch">追到今天</button>'
       +'<button data-m="rp-end">结束重复</button>'
       +'<div class="sep"></div>'
+      +(t.parent?'<button data-m="sub-detach">移出为独立任务</button>':'<button data-m="sub-add">拆解 / 添加子任务…</button>')
+      +'<div class="sep"></div>'
       +(t.status==='archived'?'<button data-m="restore">恢复为待办</button>':'<button data-m="archive">删除 / 移入归档</button>')
       +'<button data-m="up">上移一位 (Alt+↑)</button><button data-m="down">下移一位 (Alt+↓)</button>';
   }
@@ -1456,6 +1664,8 @@ $('menu').addEventListener('click',function(e){
     else if(m==='rp-skip')skipOccurrence(id);
     else if(m==='rp-catch')catchUpOccurrence(id);
     else if(m==='rp-end')endRepeat(id);
+    else if(m==='sub-add'){openTask(id);focusId('subInput')}
+    else if(m==='sub-detach')detachSub(id);
     else if(m==='archive')setStatus(id,'archived');
     else if(m==='restore')setStatus(id,'todo');
     else if(m==='up'||m==='down'){
@@ -1672,6 +1882,9 @@ var STATIC_CMDS=[
     alias:'上移 排序 提前 order',need:'task',run:function(){var l=visible(),i=-1;for(var n=0;n<l.length;n++)if(l[n].id===state.selected)i=n;if(i>=0)reorder(state.selected,i-1)}},
   {id:'down',group:'条目',label:'下移一位',keys:'Alt+↓',desc:'只改 order，不改优先级',
     alias:'下移 排序 靠后 order',need:'task',run:function(){var l=visible(),i=-1;for(var n=0;n<l.length;n++)if(l[n].id===state.selected)i=n;if(i>=0)reorder(state.selected,i+1)}},
+  {id:'subadd',group:'条目',label:'拆解：添加子任务',keys:'',desc:'聚焦右页的子任务输入框；子任务可单独设日期或每周重复',
+    alias:'拆解 子任务 分解 subtask split',need:'task',when:function(t){return !t.parent},hint:'子任务下面不再拆分',
+    run:function(){state.docOpen=true;render();focusId('subInput')}},
   {id:'editnote',group:'条目',label:'编辑这条的正文',keys:'',desc:'聚焦右页 Markdown，输入即自动保存',
     alias:'编辑 正文 markdown note 需求说明',need:'task',
     run:function(){state.docOpen=true;state.docFor=null;render();focusId('docNote')}}
@@ -1962,7 +2175,8 @@ window.__wb={state:state,PRIO:PRIO,SCOPE:SCOPE,FS:FS,undoStack:undoStack,redoSta
   whenText:whenText,inView:inView,isRecurring:isRecurring,joinDue:joinDue,
   commit:commit,undo:function(){return enqueue(undo)},redo:function(){return enqueue(redo)},
   addFromInput:addFromInput,promote:promote,discardInbox:discardInbox,reorder:reorder,setP:setP,render:render,
-  toggleDone:toggleDone,setRepeat:setRepeat,skipOccurrence:skipOccurrence,
+  toggleDone:toggleDone,addSubtask:addSubtask,setSubDue:setSubDue,detachSub:detachSub,childrenOf:childrenOf,
+  subProgress:subProgress,setStatus:setStatus,setRepeat:setRepeat,skipOccurrence:skipOccurrence,
   catchUpOccurrence:catchUpOccurrence,endRepeat:endRepeat,openRepeatEdit:openRepeatEdit,
   connectDir:connectDir,bootFromDisk:bootFromDisk,syncTo:syncTo,showDialog:showDialog,
   palette:pal,STATIC_CMDS:STATIC_CMDS,DYNAMIC_CMDS:DYNAMIC_CMDS,palCommands:palCommands,
@@ -1979,10 +2193,15 @@ window.__wb={state:state,PRIO:PRIO,SCOPE:SCOPE,FS:FS,undoStack:undoStack,redoSta
 window.__wbProject=function(){
   if(!window.WB_WIDGET_ON)return null;
   var today=todayStr();
-  var live=state.tasks.filter(function(t){return t.status!=='archived'&&t.status!=='done'});
+  /* 没有自己日期的子任务只在父任务详情里出现；父任务被归档时子任务一并隐藏 */
+  var live=state.tasks.filter(function(t){
+    return t.status!=='archived'&&t.status!=='done'&&!hiddenByParent(t)&&!foldedSub(t);
+  });
   function brief(t){
+    var par=t.parent?find(t.parent):null,sp=subProgress(t);
     return {id:t.id,title:t.title,p:effP(t),up:effP(t)!==t.p,over:!!(dueInfo(t)&&dueInfo(t).diff<0),
-            due:t.due?t.due.slice(5,10):'',left:dueInfo(t)?dueInfo(t).diff:null};
+            due:t.due?t.due.slice(5,10):'',left:dueInfo(t)?dueInfo(t).diff:null,
+            par:par?par.title:'',sub:(!t.parent&&sp.total)?sp.done+'/'+sp.total:'',rep:!!t.repeat};
   }
   function sortFn(a,b){return effP(a)-effP(b)||a.order-b.order}
   /* 今天：到期/逾期的本期 + 今天到期的；其余按日期分桶，与主窗口的日/周/月视图口径一致 */
